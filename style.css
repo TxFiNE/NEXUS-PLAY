@@ -31,3 +31,45 @@
 #roomGameSelect{display:block;width:100%;margin-top:7px;background:#0a1220;color:#eaf3ff;border:1px solid #2a3a53;border-radius:9px;padding:11px;font:13px Vazirmatn}
 @media(min-width:1050px){.games{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:720px){.games{grid-template-columns:1fr}}
+
+
+/* Compact phone controller: keep every control inside short landscape screens */
+.controller-screen{padding:clamp(6px,1.8vh,14px) clamp(8px,2vw,18px);overflow:hidden}
+.controller-head{flex:0 0 auto;padding:4px 4px 8px;gap:8px}
+.controller-head .brand-mark{width:30px;height:30px;font-size:17px}
+.controller-head b{font-size:11px;letter-spacing:1px}
+.controller-head small{font-size:9px}
+.controller-head button{padding:6px 11px;font-size:11px}
+.controller-body{width:100%;max-width:900px;min-height:0;flex:1;display:flex;flex-direction:column;justify-content:center;margin:0 auto}
+.controller-body h2{font-size:clamp(14px,2.7vh,21px);line-height:1.2;margin:2px 0}
+.controller-body>p{font-size:10px;margin:2px 0}
+.controller-body .eyebrow{font-size:8px;margin:0}
+.controller-layout{flex:1;min-height:0;width:100%;max-width:900px;margin:clamp(4px,1vh,10px) auto 0;padding:0 clamp(4px,2vw,18px);gap:clamp(8px,3vw,30px);align-items:center}
+.controller-layout .analog{width:min(27vh,clamp(92px,22vw,142px));height:min(27vh,clamp(92px,22vw,142px))}
+.controller-layout .action-pad{grid-template-columns:repeat(2,minmax(58px,clamp(58px,12vw,82px)));gap:clamp(5px,1.5vw,10px)}
+.controller-layout .action-btn{width:100%;height:clamp(42px,11vh,58px);border-radius:13px;font-size:clamp(9px,1.8vh,11px);letter-spacing:.3px;padding:3px}
+.controller-layout .action-pad .shoot{width:clamp(58px,12vw,82px);height:clamp(58px,12vw,82px);font-size:clamp(9px,1.8vh,11px)}
+@media (orientation:landscape) and (max-height:520px){
+ .controller-screen{padding:5px 10px}
+ .controller-head{padding:1px 3px 5px}
+ .controller-body h2,.controller-body>p,.controller-body>.eyebrow{display:none}
+ .controller-layout{margin:0 auto;padding:0 2vw;gap:4vw}
+ .controller-layout .analog{width:min(30vh,120px);height:min(30vh,120px)}
+ .controller-layout .action-pad{grid-template-columns:repeat(2,minmax(52px,68px));gap:5px}
+ .controller-layout .action-btn{height:clamp(38px,12vh,50px);font-size:9px;border-radius:10px}
+ .controller-layout .action-pad .shoot{width:clamp(52px,14vh,68px);height:clamp(52px,14vh,68px);font-size:9px}
+}
+@media (orientation:portrait) and (max-width:900px){
+ .controller-screen{padding:10px}
+ .controller-head{padding-bottom:10px}
+ .controller-body{display:flex;justify-content:center}
+ .controller-body h2{font-size:20px}
+ .controller-body>p{display:block;font-size:11px}
+ .controller-layout{flex:0 0 auto;flex-direction:column;gap:14px;margin:12px auto}
+ .controller-layout .analog{width:min(25vw,120px);height:min(25vw,120px)}
+ .controller-layout .action-pad{grid-template-columns:repeat(2,minmax(64px,78px));gap:8px}
+ .controller-layout .action-btn{height:48px}
+ .controller-layout .action-pad .shoot{width:68px;height:68px}
+ .controller-screen:after{display:none}
+ .rotate-hint{display:none}
+}
