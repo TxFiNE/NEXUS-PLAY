@@ -258,8 +258,8 @@ $("#confirmRoom").onclick=async()=>{
  catch(e){setRoomStatus(e.message)}
 };
 function showRoomConnected(code){close(roomModal);$("#roomStatus").textContent="بازیکن مهمان متصل شد · "+code;}
-const CONTROLLER_LAYOUT_DEFAULTS={mode:"classic",buttonScale:100,analogScale:100,analogX:4,analogY:48,buttonsX:72,buttonsY:42};
-const CONTROLLER_LAYOUT_PROFILES={futsal:{...CONTROLLER_LAYOUT_DEFAULTS},drive:{...CONTROLLER_LAYOUT_DEFAULTS,analogX:5,analogY:48,buttonsX:73,buttonsY:40}};
+const CONTROLLER_LAYOUT_DEFAULTS={mode:"classic",buttonScale:100,analogScale:100,analogX:12,analogY:48,buttonsX:87,buttonsY:42};
+const CONTROLLER_LAYOUT_PROFILES={futsal:{...CONTROLLER_LAYOUT_DEFAULTS},drive:{...CONTROLLER_LAYOUT_DEFAULTS,analogX:12,analogY:48,buttonsX:87,buttonsY:42}};
 try{const saved=JSON.parse(localStorage.nexusControllerLayouts||"{}");for(const game of ["futsal","drive"])CONTROLLER_LAYOUT_PROFILES[game]={...CONTROLLER_LAYOUT_DEFAULTS,...CONTROLLER_LAYOUT_PROFILES[game],...(saved[game]||{})}}catch{}
 let controllerLayoutGame=roomGame==="drive"?"drive":"futsal";
 let controllerLayout=CONTROLLER_LAYOUT_PROFILES[controllerLayoutGame];
@@ -275,8 +275,9 @@ function ensureControllerDragHandles(){
    if(pointer!==e.pointerId||!controllerPositionEditing)return;
    const area=document.querySelector("#controllerScreen .controller-layout").getBoundingClientRect();
    const rect=el.getBoundingClientRect();
-   const x=Math.max(0,Math.min(100-(rect.width/area.width*100),((e.clientX-area.left-rect.width/2)/area.width)*100));
-   const y=Math.max(0,Math.min(100-(rect.height/area.height*100),((e.clientY-area.top-rect.height/2)/area.height)*100));
+   const halfW=rect.width/area.width*50,halfH=rect.height/area.height*50;
+   const x=Math.max(halfW,Math.min(100-halfW,((e.clientX-area.left)/area.width)*100));
+   const y=Math.max(halfH,Math.min(100-halfH,((e.clientY-area.top)/area.height)*100));
    if(selector==="#phoneAnalog"){controllerLayout.analogX=Math.round(x);controllerLayout.analogY=Math.round(y)}
    else{controllerLayout.buttonsX=Math.round(x);controllerLayout.buttonsY=Math.round(y)}
    applyControllerLayout();
@@ -310,7 +311,7 @@ $("#openControllerLayout").onclick=()=>{applyControllerLayout();open($("#control
 $("#closeControllerLayout").onclick=()=>{controllerPositionEditing=false;applyControllerLayout();close($("#controllerLayoutTools"))};
 $("#controllerLayoutGame").addEventListener("change",e=>{controllerLayoutGame=e.target.value==="drive"?"drive":"futsal";controllerPositionEditing=false;applyControllerLayout()});
 $("#toggleControllerPosition").onclick=()=>{controllerPositionEditing=!controllerPositionEditing;applyControllerLayout()};
-document.querySelectorAll("[data-controller-layout]").forEach(b=>b.addEventListener("click",()=>{controllerLayout.mode=b.dataset.controllerLayout;if(controllerLayout.mode==="mirrored"){controllerLayout.analogX=72;controllerLayout.buttonsX=4}else{controllerLayout.analogX=4;controllerLayout.buttonsX=72}saveControllerLayout()}));
+document.querySelectorAll("[data-controller-layout]").forEach(b=>b.addEventListener("click",()=>{controllerLayout.mode=b.dataset.controllerLayout;if(controllerLayout.mode==="mirrored"){controllerLayout.analogX=87;controllerLayout.buttonsX=12}else{controllerLayout.analogX=12;controllerLayout.buttonsX=87}saveControllerLayout()}));
 $("#controllerButtonScale").addEventListener("input",e=>{controllerLayout.buttonScale=Number(e.target.value);saveControllerLayout()});
 $("#controllerAnalogScale").addEventListener("input",e=>{controllerLayout.analogScale=Number(e.target.value);saveControllerLayout()});
 $("#resetControllerLayout").onclick=()=>{CONTROLLER_LAYOUT_PROFILES[controllerLayoutGame]={...CONTROLLER_LAYOUT_DEFAULTS,...(controllerLayoutGame==="drive"?{analogX:5,analogY:48,buttonsX:73,buttonsY:40}:{})};controllerPositionEditing=false;saveControllerLayout()};
