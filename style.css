@@ -141,3 +141,45 @@ body[data-device="tv"] button:focus-visible,body[data-device="tv"] a:focus-visib
 @media (orientation:portrait) and (max-width:900px){.controller-screen[data-layout="mirrored"] .controller-layout{flex-direction:column-reverse}}
 
 .controller-layout{direction:ltr}
+
+
+/* NEXUS CONTROLLER 2.0 — independent layouts per game */
+#controllerScreen .controller-body{position:static;flex:1;min-height:0;width:100%;max-width:none;margin:0;pointer-events:none}
+#controllerScreen .controller-layout{position:absolute;inset:66px 0 0;width:auto;height:auto;margin:0;padding:0;display:block;pointer-events:none;direction:ltr}
+#controllerScreen .controller-layout>.analog,
+#controllerScreen .controller-layout>.action-pad{position:absolute;margin:0;pointer-events:auto}
+#controllerScreen .controller-layout>.analog{left:var(--analog-x,4%);top:var(--analog-y,48%);transform:translate(-50%,-50%) scale(var(--controller-analog-scale,1));transform-origin:center}
+#controllerScreen .controller-layout>.action-pad{left:var(--buttons-x,72%);top:var(--buttons-y,42%);right:auto;transform:translate(-50%,-50%) scale(var(--controller-button-scale,1));transform-origin:center;position:absolute}
+#controllerScreen[data-layout="mirrored"] .controller-layout>.analog{left:var(--analog-x,72%)}
+#controllerScreen[data-layout="mirrored"] .controller-layout>.action-pad{left:var(--buttons-x,4%)}
+#controllerScreen .controller-layout .analog,
+#controllerScreen .controller-layout .action-pad{transition:left .18s ease,top .18s ease,filter .18s ease}
+#controllerScreen .layout-drag-handle{display:none;position:absolute;z-index:8;top:-27px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:5px 9px;border-radius:8px;border:1px solid #78b9ff;background:#0b2544;color:#eaf5ff;font:700 11px Vazirmatn;box-shadow:0 4px 16px #0008;touch-action:none}
+#controllerScreen.editing-layout .layout-drag-handle{display:block}
+#controllerScreen.editing-layout .controller-layout>.analog,
+#controllerScreen.editing-layout .controller-layout>.action-pad{outline:2px dashed #69b8ff;outline-offset:7px;filter:drop-shadow(0 0 14px #2c8fff88)}
+#controllerLayoutTools .layout-tools-card select{width:100%;margin:8px 0 12px;padding:10px;border-radius:9px;border:1px solid #41648e;background:#0a1728;color:#eaf3ff;font:700 12px Vazirmatn}
+.layout-edit-toggle{width:100%;margin:0 0 14px;padding:10px;border:1px solid #4d86c6;border-radius:9px;background:#18385e;color:#eaf5ff;font:700 12px Vazirmatn}
+.layout-edit-toggle.active{background:#2477c8;box-shadow:0 0 22px #398bff55}
+.controller-side-tools{position:absolute;inset:0;z-index:7;background:#020712dc;display:grid;place-items:center;padding:16px}
+.controller-side-tools .layout-tools-card{max-width:380px}
+.controller-side-tools [data-controller-side]{min-height:54px;font-size:14px}
+#controllerScreen .action-pad button{transition:transform .12s ease,filter .16s ease,box-shadow .16s ease}
+#controllerScreen .action-pad button:active{filter:brightness(1.5);box-shadow:0 0 24px #5aaaff88}
+#controllerScreen .analog-ring{animation:controllerPulse 3.2s ease-in-out infinite}
+#controllerScreen .action-pad .shoot{animation:controllerActionGlow 2.4s ease-in-out infinite}
+@keyframes controllerPulse{0%,100%{box-shadow:inset 0 0 25px #438fff22,0 0 18px #277dff22}50%{box-shadow:inset 0 0 32px #438fff55,0 0 32px #277dff66}}
+@keyframes controllerActionGlow{0%,100%{box-shadow:0 5px 18px #0008,0 0 12px #328cff22}50%{box-shadow:0 5px 22px #0009,0 0 26px #328cff77}}
+.controller-head #openControllerSide{background:#142c49;color:#e2f1ff;border:1px solid #477bb8;border-radius:9px;padding:6px 11px;font:700 11px Vazirmatn}
+.controller-head #openControllerSide:active,.controller-head #openControllerLayout:active{transform:scale(.96)}
+@media (orientation:landscape) and (max-height:520px){
+ #controllerScreen .controller-layout{inset:54px 0 0}
+ #controllerScreen .controller-layout>.analog{width:min(27vh,150px);height:min(27vh,150px)}
+ #controllerScreen .controller-layout>.action-pad{grid-template-columns:repeat(2,70px);gap:7px}
+ #controllerScreen .controller-layout>.action-pad .action-btn{width:65px;height:47px}
+ #controllerScreen .controller-layout>.action-pad .shoot{width:62px;height:62px}
+}
+@media (prefers-reduced-motion:reduce){
+ #controllerScreen .analog-ring,#controllerScreen .action-pad .shoot{animation:none!important}
+ #controllerScreen .controller-layout>.analog,#controllerScreen .controller-layout>.action-pad{transition:none!important}
+}
