@@ -1,28 +1,32 @@
 # NEXUS PLAY
 
-A lightweight browser gaming hub with a console-inspired dashboard, a playable arcade football demo, and a phone-as-controller prototype powered by Supabase Realtime.
+A lightweight browser game hub for **NEXUS FUTSAL** and **REAL DRIVE**, with Supabase Realtime rooms and mobile-friendly controls.
 
-## Run / publish
+## Publish
 
-The site is static. Publish the repository root with GitHub Pages (branch main, folder /(root)).
+The site is static. GitHub Pages should publish the repository root from the `main` branch.
 
-## Configure realtime controller
+## Games
 
-1. Create a free Supabase project at https://supabase.com/dashboard.
-2. Wait for the project to finish provisioning.
-3. In the project dashboard, open Project Settings → API (or the API keys page).
-4. Copy the Project URL and the public publishable key (sb_publishable_...) یا کلید قدیمی anon. Never use the service_role or secret key in the browser.
-5. Open NEXUS PLAY, select Settings (gear icon), paste the URL and public key, and save.
-6. On the host computer / TV browser, select Create room. The app creates a temporary six-digit room code.
-7. On the phone, open the same website, select Join with code, enter the six digits, and connect.
-8. Start the football demo on the host. The phone's directional pad and Shoot button send controller events to the host through Supabase Realtime.
+- **NEXUS FUTSAL** — 3D futsal. A room host and one guest can control separate players (host: home forward, guest: away forward). The two browser instances exchange player input through Supabase Realtime and start the match after both report ready.
+- **REAL DRIVE** — 3D free-driving game. Room participants broadcast their vehicle transforms; other participants appear as translucent remote cars. Remote cars are visual representations only and do not yet collide with the local vehicle or share physics authority.
+- The REAL DRIVE garage includes per-camera-mode angle, distance, height and look-target controls.
 
-No database table or SQL setup is required for this prototype; it uses public Realtime Broadcast channels. در تنظیمات Realtime پروژه، گزینه Allow public access to channels باید فعال باشد (در حالت پیش‌فرض معمولاً فعال است). Both devices need internet access and must use the same Supabase project settings.
+## Online rooms
+
+1. Open NEXUS PLAY on both devices.
+2. Open Settings and make sure both devices use the same Supabase Project URL and public publishable key (or legacy anon key).
+3. On the host, select the game in the room dialog, create a room and share the six-digit code.
+4. On the second device, join with that code.
+5. The host starts the selected game from its game card. FUTSAL waits until both game frames are ready before starting the match.
+
+No database table or SQL setup is required; rooms use Supabase Realtime Broadcast channels. The Supabase project must allow public access to the broadcast channels. Both devices need internet access and the same Supabase settings.
 
 ## Important limitations
 
-- This is an early prototype, not a production multiplayer game. The phone acts as a remote controller for the host's game; it does not yet create a separate online player or synchronize a full multiplayer match.
-- Six-digit room codes are temporary convenience codes, not strong authentication. Only share them with people you trust; do not send sensitive data through these channels.
-- Realtime availability and latency depend on the Supabase project limits and the network/ISP. Test on the networks where you intend to play.
-- External font and Supabase JavaScript CDN loading require network access.
-- Never put Supabase service_role or secret keys in frontend code.
+- This is an early multiplayer prototype. FUTSAL synchronizes player input and simulates the match locally on both devices; it is not an authoritative server simulation, so network delay or device performance can cause state drift.
+- REAL DRIVE shares remote vehicle positions as visual ghost cars. It does not yet synchronize collisions, traffic physics, or vehicle damage.
+- Six-digit room codes are temporary convenience codes, not strong authentication. Only share them with people you trust.
+- Realtime availability and latency depend on the Supabase project and network.
+- External game assets, fonts, and Supabase's JavaScript client require internet access.
+- Never put a Supabase service-role or secret key in frontend code. Use only a public publishable/anon key.
