@@ -310,7 +310,7 @@ $("#openControllerLayout").onclick=()=>{applyControllerLayout();open($("#control
 $("#closeControllerLayout").onclick=()=>{controllerPositionEditing=false;applyControllerLayout();close($("#controllerLayoutTools"))};
 $("#controllerLayoutGame").addEventListener("change",e=>{controllerLayoutGame=e.target.value==="drive"?"drive":"futsal";controllerPositionEditing=false;applyControllerLayout()});
 $("#toggleControllerPosition").onclick=()=>{controllerPositionEditing=!controllerPositionEditing;applyControllerLayout()};
-document.querySelectorAll("[data-controller-layout]").forEach(b=>b.addEventListener("click",()=>{controllerLayout.mode=b.dataset.controllerLayout;saveControllerLayout()}));
+document.querySelectorAll("[data-controller-layout]").forEach(b=>b.addEventListener("click",()=>{controllerLayout.mode=b.dataset.controllerLayout;if(controllerLayout.mode==="mirrored"){controllerLayout.analogX=72;controllerLayout.buttonsX=4}else{controllerLayout.analogX=4;controllerLayout.buttonsX=72}saveControllerLayout()}));
 $("#controllerButtonScale").addEventListener("input",e=>{controllerLayout.buttonScale=Number(e.target.value);saveControllerLayout()});
 $("#controllerAnalogScale").addEventListener("input",e=>{controllerLayout.analogScale=Number(e.target.value);saveControllerLayout()});
 $("#resetControllerLayout").onclick=()=>{CONTROLLER_LAYOUT_PROFILES[controllerLayoutGame]={...CONTROLLER_LAYOUT_DEFAULTS,...(controllerLayoutGame==="drive"?{analogX:5,analogY:48,buttonsX:73,buttonsY:40}:{})};controllerPositionEditing=false;saveControllerLayout()};
