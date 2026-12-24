@@ -150,8 +150,6 @@ body[data-device="tv"] button:focus-visible,body[data-device="tv"] a:focus-visib
 #controllerScreen .controller-layout>.action-pad{position:absolute;margin:0;pointer-events:auto}
 #controllerScreen .controller-layout>.analog{left:var(--analog-x,4%);top:var(--analog-y,48%);transform:translate(-50%,-50%) scale(var(--controller-analog-scale,1));transform-origin:center}
 #controllerScreen .controller-layout>.action-pad{left:var(--buttons-x,72%);top:var(--buttons-y,42%);right:auto;transform:translate(-50%,-50%) scale(var(--controller-button-scale,1));transform-origin:center;position:absolute}
-#controllerScreen[data-layout="mirrored"] .controller-layout>.analog{left:var(--analog-x,72%)}
-#controllerScreen[data-layout="mirrored"] .controller-layout>.action-pad{left:var(--buttons-x,4%)}
 #controllerScreen .controller-layout .analog,
 #controllerScreen .controller-layout .action-pad{transition:left .18s ease,top .18s ease,filter .18s ease}
 #controllerScreen .layout-drag-handle{display:none;position:absolute;z-index:8;top:-27px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:5px 9px;border-radius:8px;border:1px solid #78b9ff;background:#0b2544;color:#eaf5ff;font:700 11px Vazirmatn;box-shadow:0 4px 16px #0008;touch-action:none}
