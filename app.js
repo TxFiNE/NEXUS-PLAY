@@ -64,7 +64,7 @@ window.addEventListener("message",e=>{
   }
   if(e.data?.type==="NEXUS_FUTSAL_SIDE_SELECTED"){
    localFutsalPlayerId=e.data.playerId;
-   if(roomRole==="host"||roomRole==="guest")sendRoomGame({kind:"side-selected",playerId:localFutsalPlayerId,side:e.data.side});
+   if(roomRole==="host"||roomRole==="guest")sendRoomGame({kind:"side-selected",playerId:localFutsalPlayerId,side:e.data.side,role:roomRole});
   }
   if(e.data?.type==="NEXUS_FUTSAL_LOCAL_INPUT"&&(roomRole==="host"||roomRole==="guest")){
    const now=Date.now();if(now-lastNetworkInputAt>75){lastNetworkInputAt=now;sendRoomGame({kind:"input",playerId:localFutsalPlayerId||(roomRole==="host"?"home_fwd":"away_fwd"),state:e.data.state});}
@@ -150,6 +150,12 @@ async function connectRoomChannel(code,role){
  });
  channel.on("broadcast",{event:"game"},({payload})=>{
   if(!payload)return;
+  if(payload.kind==="side-selected"&&role==="guest"&&payload.role==="host"){
+   const opposite=payload.side==="home"?"away":"home";
+   localFutsalPlayerId=roomGame==="futsal"?(opposite+(roomGame==="futsal"?(payload.mode==="training"?"_gk":"_fwd"):"_fwd")):null;
+   if(localFutsalPlayerId==="home_gk")localFutsalPlayerId="home_fwd";
+   futsalFrame.contentWindow?.postMessage({type:"NEXUS_FORCE_SIDE",side:opposite,playerId:localFutsalPlayerId},"*");
+  }
   if(payload.kind==="input"&&payload.playerId!==(localFutsalPlayerId||(role==="host"?"home_fwd":"away_fwd"))){
    futsalFrame.contentWindow?.postMessage({type:"NEXUS_NETWORK_PLAYER_INPUT",playerId:payload.playerId,state:payload.state},"*");
   }
