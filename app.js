@@ -43,14 +43,21 @@ window.addEventListener("message",e=>{
   }
  }
  if(e.source===driveFrame?.contentWindow){
-  if(e.data?.type==="NEXUS_DRIVE_READY")driveStatus.textContent="REAL DRIVE آماده است";
+  if(e.data?.type==="NEXUS_DRIVE_READY"){
+   driveStatus.textContent="REAL DRIVE آماده است";
+   driveFrame.contentWindow?.postMessage({type:"NEXUS_ROOM_INIT",playerId:roomRole==="host"?"host":"guest",name:player.name},"*");
+   driveFrame.contentWindow?.postMessage({type:"NEXUS_REMOTE_DRIVERS",drivers:remoteDrivers},"*");
+  }
   if(e.data?.type==="NEXUS_DRIVE_STATE"&&(roomRole==="host"||roomRole==="guest")){
    const now=Date.now();if(now-lastDriveStateAt>80){lastDriveStateAt=now;sendRoomGame({kind:"drive-state",driver:e.data.driver});}
   }
  }
 });
 futsalFrame?.addEventListener("load",syncRemoteInputToGame);
-driveFrame?.addEventListener("load",()=>driveFrame.contentWindow?.postMessage({type:"NEXUS_ROOM_INIT",playerId:roomRole==="host"?"host":"guest",name:player.name},"*"));
+driveFrame?.addEventListener("load",()=>{
+ driveFrame.contentWindow?.postMessage({type:"NEXUS_ROOM_INIT",playerId:roomRole==="host"?"host":"guest",name:player.name},"*");
+ driveFrame.contentWindow?.postMessage({type:"NEXUS_REMOTE_DRIVERS",drivers:remoteDrivers},"*");
+});
 let roomMode="create",roomCode="",roomGame="futsal",player={name:localStorage.nexusName||"بازیکن"};
 let supabase=null,roomChannel=null,roomRole=null,remoteKeys={},remoteInput={moveX:0,moveY:0,shoot:false,pass:false,sprint:false,switchPlayer:false},running=false,keys={},playerX=300,playerY=310,ballX=550,ballY=310,scoreA=0,scoreB=0,shooting=false,passing=false;
 $("#playerName").value=player.name;
