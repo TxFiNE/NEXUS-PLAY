@@ -23,7 +23,7 @@ let lastNetworkInputAt=0,lastDriveStateAt=0,remoteDrivers=[];
 const controllerAssignments=new Map();
 const controllerSlots=["away_def","away_mid_l","away_mid_r","home_def","home_mid_l","home_mid_r"];
 let controllerId=localStorage.nexusControllerId||(localStorage.nexusControllerId=crypto.randomUUID());
-let controllerPlayerId=null,localFutsalPlayerId=null;
+let controllerPlayerId=null,localFutsalPlayerId=null,pendingPhoneSide=null;
 let futsalReadyLocal=false,remoteFutsalReady=false,futsalStartAnnounced=false,futsalStartAt=0,futsalStartTimer=null,networkMatchStarted=false;
 function syncRemoteInputToGame(){if(!futsalFrame?.contentWindow||futsalFrame.src==="about:blank")return;futsalFrame.contentWindow.postMessage({type:"NEXUS_INPUT",moveX:remoteInput.moveX,moveZ:remoteInput.moveY,shoot:remoteInput.shoot,pass:remoteInput.pass,sprint:remoteInput.sprint,switchPlayer:remoteInput.switchPlayer},"*");}
 function sendRoomGame(payload){if(roomChannel&&(roomRole==="host"||roomRole==="guest"))roomChannel.send({type:"broadcast",event:"game",payload}).catch(()=>{});}
@@ -32,7 +32,7 @@ function openFutsal(broadcast=true){
  if(roomRole==="host"){roomGame="futsal";$("#roomGameSelect").value="futsal";}
  close(roomModal);driveOverlay.classList.add("hidden");futsalOverlay.classList.remove("hidden");
  if(broadcast&&roomRole==="host")roomChannel?.send({type:"broadcast",event:"host",payload:{kind:"start",game:"futsal"}}).catch(()=>{});
- if(futsalFrame.src==="about:blank"){futsalStatus.textContent="در حال بارگذاری بازی سه‌بعدی...";futsalFrame.onload=()=>futsalFrame.contentWindow?.postMessage({type:"NEXUS_SET_DISPLAY_ONLY",value:true},"*");futsalFrame.src=FUTSAL_URL+"?nexusDisplayOnly=1";}
+ if(futsalFrame.src==="about:blank"){futsalStatus.textContent="در حال بارگذاری بازی سه‌بعدی...";futsalFrame.onload=()=>{futsalFrame.contentWindow?.postMessage({type:"NEXUS_SET_DISPLAY_ONLY",value:true},"*");if(pendingPhoneSide){const hostPlayerId=pendingPhoneSide==="home"?"away_fwd":"home_fwd";futsalFrame.contentWindow?.postMessage({type:"NEXUS_PHONE_SIDE_SELECTED",side:pendingPhoneSide,hostPlayerId,mode:"quick"},"*");}};futsalFrame.src=FUTSAL_URL+"?nexusDisplayOnly=1";}
  else if(roomRole==="host"||roomRole==="guest")announceFutsalReady();
 }
 function scheduleFutsalNetworkStart(){
@@ -134,9 +134,10 @@ async function connectRoomChannel(code,role){
   }
   if(payload.kind==="side-select"&&payload.clientId&&["home","away"].includes(payload.side)&&roomGame==="futsal"){
    const selectedId=payload.side+"_fwd";
+   pendingPhoneSide=payload.side;
    const hostSideOpposite=payload.side==="home"?"away":"home";
    localFutsalPlayerId=hostSideOpposite+"_fwd";
-   futsalFrame.contentWindow?.postMessage({type:"NEXUS_PHONE_SIDE_SELECTED",side:payload.side,hostPlayerId:localFutsalPlayerId,mode:"quick"},"*");
+   if(futsalFrame.src!=="about:blank")futsalFrame.contentWindow?.postMessage({type:"NEXUS_PHONE_SIDE_SELECTED",side:payload.side,hostPlayerId:localFutsalPlayerId,mode:"quick"},"*");
    controllerAssignments.set(payload.clientId,selectedId);
    channel.send({type:"broadcast",event:"host",payload:{kind:"controller-assign",clientId:payload.clientId,playerId:selectedId,game:"futsal"}}).catch(()=>{});
    sendRoomGame({kind:"side-selected",playerId:selectedId,side:payload.side,mode:"quick",role:"host"});
