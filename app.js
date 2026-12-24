@@ -4,7 +4,7 @@ let createClientFn=null;
 const $=s=>document.querySelector(s);
 const roomModal=$("#roomModal"),settingsModal=$("#settingsModal"),gameScreen=$("#gameScreen"),controllerScreen=$("#controllerScreen");
 let roomMode="create",roomCode="",player={name:localStorage.nexusName||"بازیکن"};
-let supabase=null,roomChannel=null,roomRole=null,remoteKeys={},running=false,keys={},playerX=300,playerY=310,ballX=550,ballY=310,scoreA=0,scoreB=0,shooting=false;
+let supabase=null,roomChannel=null,roomRole=null,remoteKeys={},remoteInput={moveX:0,moveY:0,shoot:false,pass:false,sprint:false,switchPlayer:false},running=false,keys={},playerX=300,playerY=310,ballX=550,ballY=310,scoreA=0,scoreB=0,shooting=false,passing=false;
 $("#playerName").value=player.name;
 $("#sbUrl").value=localStorage.nexusSbUrl||DEFAULT_SUPABASE_URL;
 $("#sbKey").value=localStorage.nexusSbKey||DEFAULT_SUPABASE_KEY;
@@ -98,13 +98,22 @@ async function sendControl(payload){
   try{await roomChannel.send({type:"broadcast",event:"controller",payload})}catch{}
  }
 }
-document.querySelectorAll("[data-pad]").forEach(btn=>{
- const key={up:"ArrowUp",down:"ArrowDown",left:"ArrowLeft",right:"ArrowRight"}[btn.dataset.pad];
- btn.addEventListener("pointerdown",e=>{e.preventDefault();btn.setPointerCapture?.(e.pointerId);sendControl({kind:"key",key,down:true})});
- const release=e=>{e.preventDefault();sendControl({kind:"key",key,down:false})};
- ["pointerup","pointercancel","lostpointercapture"].forEach(ev=>btn.addEventListener(ev,release));
-});
-$("#controllerShoot").onpointerdown=e=>{e.preventDefault();sendControl({kind:"shoot"})};
+
+const controllerState={moveX:0,moveY:0,shoot:false,pass:false,sprint:false,switchPlayer:false};
+let controllerSendTimer=null;
+function beginControllerSending(){if(controllerSendTimer)return;controllerSendTimer=setInterval(()=>sendControl({kind:"input",state:{...controllerState}}),100)}
+function stopControllerSending(){if(controllerSendTimer){clearInterval(controllerSendTimer);controllerSendTimer=null}controllerState.moveX=controllerState.moveY=0;sendControl({kind:"input",state:{...controllerState}})}
+function bindAnalog(rootId){const root=$(rootId);if(!root)return;const thumb=root.querySelector(".analog-thumb");let activeId=null;
+ const move=e=>{if(activeId!==e.pointerId)return;const r=root.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,limit=r.width*.31;let dx=e.clientX-cx,dy=e.clientY-cy;const len=Math.hypot(dx,dy);if(len>limit){dx=dx/len*limit;dy=dy/len*limit}controllerState.moveX=Math.max(-1,Math.min(1,dx/limit));controllerState.moveY=Math.max(-1,Math.min(1,dy/limit));thumb.style.transform=`translate(${dx}px,${dy}px)`;};
+ const release=e=>{if(activeId!==e.pointerId)return;activeId=null;controllerState.moveX=controllerState.moveY=0;thumb.style.transform="translate(0,0)";};
+ root.addEventListener("pointerdown",e=>{e.preventDefault();activeId=e.pointerId;root.setPointerCapture(e.pointerId);beginControllerSending();move(e)});
+ root.addEventListener("pointermove",e=>{e.preventDefault();move(e)});
+ ["pointerup","pointercancel","lostpointercapture"].forEach(ev=>root.addEventListener(ev,release));
+}
+function bindAction(id,field){const b=$(id);if(!b)return;b.addEventListener("pointerdown",e=>{e.preventDefault();controllerState[field]=true;beginControllerSending();sendControl({kind:"input",state:{...controllerState}})});const up=e=>{e.preventDefault();controllerState[field]=false;sendControl({kind:"input",state:{...controllerState}})};["pointerup","pointercancel","lostpointercapture"].forEach(ev=>b.addEventListener(ev,up));}
+bindAnalog("#phoneAnalog");bindAnalog("#gameAnalog");
+bindAction("#controllerShoot","shoot");bindAction("#controllerPass","pass");bindAction("#controllerSprint","sprint");bindAction("#controllerSwitch","switchPlayer");
+bindAction("#shootBtn","shoot");bindAction("#gamePass","pass");bindAction("#gameSprint","sprint");
 $("#quickPlay").onclick=$("#footballPlay").onclick=()=>startGame();
 function startGame(){close(roomModal);gameScreen.classList.remove("hidden");initGame()}
 $("#exitGame").onclick=()=>{gameScreen.classList.add("hidden");running=false};
@@ -124,7 +133,7 @@ function loop(){
  const s=3.4;if(up)playerY-=s;if(down)playerY+=s;if(left)playerX-=s;if(right)playerX+=s;
  playerX=Math.max(60,Math.min(1040,playerX));playerY=Math.max(55,Math.min(565,playerY));
  if(Math.hypot(playerX-ballX,playerY-ballY)<38){ballX+=(ballX-playerX)*.08;ballY+=(ballY-playerY)*.08}
- if(shooting){ballX=Math.min(1060,ballX+9);shooting=false;if(ballX>1035){scoreA++;ballX=550;ballY=310;$("#score").textContent=scoreA+" — "+scoreB}}
+ if(shooting){ballX=Math.min(1060,ballX+9);shooting=false;if(ballX>1035){scoreA++;ballX=550;ballY=310;$("#score").textContent=scoreA+" — "+scoreB}}\n if(passing){ballX=Math.min(1060,ballX+4);passing=false;}
  draw();requestAnimationFrame(loop);
 }
 window.addEventListener("keydown",e=>{keys[e.key]=true;if(e.code==="Space"){shooting=true;e.preventDefault()}});
