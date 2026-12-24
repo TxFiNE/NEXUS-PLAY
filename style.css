@@ -119,3 +119,23 @@ body[data-device="tv"] .room-copy p{font-size:clamp(13px,1vw,18px)}
 body[data-device="tv"] button,body[data-device="tv"] a{outline-offset:5px}
 body[data-device="tv"] button:focus-visible,body[data-device="tv"] a:focus-visible{outline:3px solid #64b2ff;box-shadow:0 0 0 6px #398cff33}
 @media(max-width:720px){.device-options{grid-template-columns:1fr}.device-option{min-height:76px;display:grid;grid-template-columns:45px 1fr;justify-items:start;padding:10px 18px}.device-option span{grid-row:span 2}.device-option small{grid-column:2}}
+
+/* Phone controller layout customization */
+.controller-head #openControllerLayout{background:#152b49;color:#d9eaff;border:1px solid #477bb8;border-radius:9px;padding:6px 11px;font:700 11px Vazirmatn}
+.controller-screen .controller-layout .analog{transform:scale(var(--controller-analog-scale,1));transform-origin:center}
+.controller-screen .controller-layout .action-pad{transform:scale(var(--controller-button-scale,1));transform-origin:center}
+.controller-screen[data-layout="mirrored"] .controller-layout{flex-direction:row-reverse}
+.controller-layout-tools{position:absolute;inset:0;z-index:5;background:#020712dc;display:grid;place-items:center;padding:16px}
+.layout-tools-card{width:min(390px,100%);background:linear-gradient(145deg,#14243b,#0b1422);border:1px solid #41648e;border-radius:18px;padding:18px;box-shadow:0 18px 60px #000b;text-align:right}
+.layout-tools-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.layout-tools-head b{font-size:15px;color:#edf6ff}
+.layout-tools-head button{border:0;background:#203653;color:#fff;border-radius:8px;width:32px;height:32px;font-size:22px}
+.layout-tools-card p{font-size:11px;color:#9eb4d2;margin-bottom:16px}
+.layout-preset-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.layout-preset-row button,.layout-reset{background:#142c4b;border:1px solid #426b9e;color:#e5f1ff;border-radius:9px;padding:10px;font:700 11px Vazirmatn}
+.layout-preset-row button.active{background:#2469b7;border-color:#83bdff}
+.layout-tools-card label{display:block;color:#d8e8ff;font-size:11px;margin:12px 0}
+.layout-tools-card output{float:left;color:#80bdff;font-weight:800}
+.layout-tools-card input{display:block;width:100%;margin-top:9px;accent-color:#398cff}
+.layout-reset{width:100%;margin-top:8px;background:#1a2536}
+@media (orientation:portrait) and (max-width:900px){.controller-screen[data-layout="mirrored"] .controller-layout{flex-direction:column-reverse}}
