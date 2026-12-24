@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080b14"><title>NEXUS PLAY</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="ambient"></div>
+<header class="topbar">
+  <a class="brand" href="#"><span class="brand-mark">N</span><span>NEXUS<small>PLAY</small></span></a>
+  <nav><a class="active" href="#home">خانه</a><a href="#library">بازی‌ها</a><a href="#friends">دوستان</a></nav>
+  <div class="top-actions"><button class="icon-btn" id="settingsBtn" aria-label="تنظیمات">⚙</button><button class="profile"><span class="avatar">T</span><span>بازیکن</span></button></div>
+</header>
+<main id="home">
+<section class="welcome">
+  <div><p class="eyebrow">YOUR GAME SPACE</p><h1>بازی، <span>بدون مرز.</span></h1><p class="muted">کنسول آنلاین NEXUS؛ با دوستانت وارد بازی شو.</p>
+  <div class="hero-actions"><button class="primary" id="quickPlay">شروع بازی فوتبال <span>←</span></button><button class="secondary" id="createRoom">ساخت اتاق بازی</button></div></div>
+  <div class="hero-art"><div class="orb"></div><div class="hero-console"><div class="console-light"></div><b>NEXUS</b><small>PLAYSTATION EXPERIENCE</small></div><div class="floating-tag">ONLINE <i></i></div></div>
+</section>
+<section class="section" id="library"><div class="section-head"><div><p class="eyebrow">GAME LIBRARY</p><h2>کتابخانه بازی‌ها</h2></div><span class="muted">نسخه آزمایشی · ۱ بازی</span></div>
+<div class="games">
+<article class="game-card featured" id="footballCard"><div class="game-art football-art"><div class="stadium-lights"></div><div class="pitch-mini"><span class="ball">⚽</span></div><span class="game-label">NEXUS ORIGINAL</span></div><div class="game-info"><div><h3>NEXUS FOOTBALL</h3><p>فوتبال آرکید · چندنفره</p></div><button class="play-btn" id="footballPlay">▶</button></div></article>
+<article class="game-card coming"><div class="coming-art"><span>＋</span></div><div class="game-info"><div><h3>بازی بعدی</h3><p>به‌زودی در کتابخانه</p></div><span class="soon">SOON</span></div></article>
+</div></section>
+<section class="section room-section" id="friends"><div class="section-head"><div><p class="eyebrow">PLAY TOGETHER</p><h2>با دوستانت بازی کن</h2></div></div>
+<div class="room-panel"><div class="room-icon">⌘</div><div class="room-copy"><h3>اتاق بازی بساز یا وارد شو</h3><p>یک کد اتاق بساز و برای دوستانت بفرست. اتصال آنلاین پس از تنظیم سرور فعال می‌شود.</p></div><div class="room-actions"><button class="primary" id="createRoom2">ساخت اتاق</button><button class="secondary" id="joinRoom">ورود با کد</button></div></div></section>
+<footer><span>NEXUS PLAY <b>•</b> ساخته‌شده برای بازی گروهی</span><span>نسخه 0.1.0 · آزمایشی</span></footer>
+</main>
+<div class="modal hidden" id="roomModal"><div class="modal-box"><button class="close" data-close>×</button><p class="eyebrow">MULTIPLAYER ROOM</p><h2 id="modalTitle">اتاق بازی</h2><p class="muted" id="modalText">برای ساخت یا ورود به اتاق، کد را وارد کن.</p><div class="room-code" id="roomCode">----</div><input id="roomInput" maxlength="8" placeholder="کد اتاق دوستت"><div class="modal-actions"><button class="primary" id="confirmRoom">ادامه</button><button class="secondary" data-close>بستن</button></div><p class="tiny" id="roomStatus">اتصال چندنفره نیازمند پیکربندی سرویس آنلاین است.</p></div></div>
+<div class="modal hidden" id="settingsModal"><div class="modal-box"><button class="close" data-close>×</button><p class="eyebrow">SETTINGS</p><h2>تنظیمات NEXUS</h2><label>نام بازیکن<input id="playerName" maxlength="18" placeholder="نام نمایشی"></label><label>Supabase Project URL<input id="sbUrl" placeholder="https://xxxx.supabase.co"></label><label>Supabase anon key<input id="sbKey" placeholder="کلید عمومی anon"></label><button class="primary full" id="saveSettings">ذخیره تنظیمات</button><p class="tiny">کلید anon برای مرورگر طراحی شده است؛ هرگز Service Role Key را اینجا قرار نده.</p></div></div>
+<div class="game-screen hidden" id="gameScreen"><div class="game-top"><button id="exitGame">✕ خروج</button><span>NEXUS FOOTBALL</span><span id="score">۰ — ۰</span></div><canvas id="pitch" width="1100" height="620"></canvas><div class="game-hint">حرکت: کلیدهای WASD یا جهت‌ها · شوت: Space · گوشی: دکمه‌های لمسی</div><div class="mobile-controls"><div class="dpad"><button data-move="up">▲</button><div><button data-move="left">◀</button><button data-move="down">▼</button><button data-move="right">▶</button></div></div><button class="shoot" id="shootBtn">SHOOT</button></div></div>
+<script type="module" src="app.js"></script>
+</body></html>
