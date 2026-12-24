@@ -51,7 +51,7 @@ window.addEventListener("message",e=>{
 });
 futsalFrame?.addEventListener("load",syncRemoteInputToGame);
 driveFrame?.addEventListener("load",()=>driveFrame.contentWindow?.postMessage({type:"NEXUS_ROOM_INIT",playerId:roomRole==="host"?"host":"guest",name:player.name},"*"));
-let roomMode="create",roomCode="",player={name:localStorage.nexusName||"بازیکن"};
+let roomMode="create",roomCode="",roomGame="futsal",player={name:localStorage.nexusName||"بازیکن"};
 let supabase=null,roomChannel=null,roomRole=null,remoteKeys={},remoteInput={moveX:0,moveY:0,shoot:false,pass:false,sprint:false,switchPlayer:false},running=false,keys={},playerX=300,playerY=310,ballX=550,ballY=310,scoreA=0,scoreB=0,shooting=false,passing=false;
 $("#playerName").value=player.name;
 $("#sbUrl").value=localStorage.nexusSbUrl||DEFAULT_SUPABASE_URL;
@@ -78,13 +78,37 @@ async function connectRoomChannel(code,role){
  const channel=client.channel("nexus-room-"+code,{config:{broadcast:{self:false}}});
  channel.on("broadcast",{event:"controller"},({payload})=>{
   if(role!=="host"||!payload)return;
-  if(payload.kind==="hello"){$("#roomStatus").textContent="🎮 کنترلر گوشی متصل شد؛ آماده بازی!";return}
+  if(payload.kind==="hello"){$("#roomStatus").textContent="🎮 کنترلر متصل شد؛ آماده بازی!";return}
   if(payload.kind==="input"&&payload.state){remoteInput={...remoteInput,...payload.state};syncRemoteInputToGame();return}
-  if(payload.kind==="key"&&["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(payload.key)){remoteKeys[payload.key]=!!payload.down}
-  if(payload.kind==="shoot")shooting=true;
+ });
+ channel.on("broadcast",{event:"peer"},({payload})=>{
+  if(role==="host"&&payload?.kind==="hello"){
+   $("#roomStatus").textContent="بازیکن دوم متصل شد · "+(payload.name||"مهمان");
+   channel.send({type:"broadcast",event:"host",payload:{kind:"room-config",game:roomGame}}).catch(()=>{});
+  }
  });
  channel.on("broadcast",{event:"host"},({payload})=>{
+  if(role==="guest"&&payload?.kind==="room-config"){
+   roomGame=payload.game==="drive"?"drive":"futsal";
+   $("#roomGameSelect").value=roomGame;
+   $("#roomStatus").textContent="به اتاق متصل شدی · "+(roomGame==="drive"?"REAL DRIVE":"NEXUS FUTSAL");
+  }
+  if(role==="guest"&&payload?.kind==="start"){
+   if(payload.game==="drive")openDrive(false);else openFutsal(false);
+  }
   if(role==="controller"&&payload?.kind==="ready")$("#controllerStatus").textContent="متصل به میزبان · "+code;
+ });
+ channel.on("broadcast",{event:"game"},({payload})=>{
+  if(!payload)return;
+  if(payload.kind==="input"&&payload.playerId!==(role==="host"?"home_fwd":"away_fwd")){
+   futsalFrame.contentWindow?.postMessage({type:"NEXUS_NETWORK_PLAYER_INPUT",playerId:payload.playerId,state:payload.state},"*");
+  }
+  if(payload.kind==="drive-state"&&payload.driver){
+   const d=payload.driver;
+   remoteDrivers=remoteDrivers.filter(x=>x.playerId!==d.playerId);
+   remoteDrivers.push(d);
+   driveFrame.contentWindow?.postMessage({type:"NEXUS_REMOTE_DRIVERS",drivers:remoteDrivers},"*");
+  }
  });
  await new Promise((resolve,reject)=>{
   let settled=false;
@@ -95,16 +119,20 @@ async function connectRoomChannel(code,role){
   });
  });
  roomRole=role;
- if(role==="controller"){
+ if(role==="guest"){
+  await channel.send({type:"broadcast",event:"peer",payload:{kind:"hello",name:player.name}});
+  showRoomConnected(code);
+ }else if(role==="controller"){
   await channel.send({type:"broadcast",event:"controller",payload:{kind:"hello",name:player.name}});
   showController(code);
  }else{
-  await channel.send({type:"broadcast",event:"host",payload:{kind:"ready"}});
+  await channel.send({type:"broadcast",event:"host",payload:{kind:"room-config",game:roomGame}});
  }
 }
 function makeRoomCode(){const a=new Uint32Array(1);crypto.getRandomValues(a);return String(a[0]%1000000).padStart(6,"0")}
 async function showRoom(mode){
  roomMode=mode;
+ if(mode==="create")roomGame=$("#roomGameSelect").value||"futsal";
  $("#modalTitle").textContent=mode==="create"?"کد اتصال اتاق تو":"اتصال به اتاق دوستت";
  $("#roomCode").style.display=mode==="create"?"block":"none";
  $("#copyRoomCode").style.display=mode==="create"?"block":"none";
@@ -115,7 +143,7 @@ async function showRoom(mode){
  setRoomStatus(mode==="create"?"در حال آماده‌سازی اتاق...":"کد ۶ رقمی را از میزبان بگیر و وارد کن.");
  open(roomModal);
  if(mode==="create"){
-  try{await connectRoomChannel(roomCode,"host");setRoomStatus("اتاق آنلاین آماده است! کد را برای دوستت بفرست؛ سپس بازی فوتبال را اجرا کن.")}
+  try{await connectRoomChannel(roomCode,"host");setRoomStatus("اتاق آنلاین آماده است! کد را برای دوستت بفرست؛ سپس بازی انتخاب‌شده را اجرا کن.")}
   catch(e){setRoomStatus(e.message)}
  }
 }
@@ -127,9 +155,10 @@ $("#confirmRoom").onclick=async()=>{
  if(roomMode!=="join")return;
  if(!/^\d{6}$/.test(code)){setRoomStatus("لطفاً یک کد دقیقاً ۶ رقمی وارد کن.");return}
  setRoomStatus("در حال اتصال به اتاق...");
- try{await connectRoomChannel(code,"controller");close(roomModal)}
+ try{await connectRoomChannel(code,"guest");close(roomModal)}
  catch(e){setRoomStatus(e.message)}
 };
+function showRoomConnected(code){close(roomModal);$("#roomStatus").textContent="بازیکن مهمان متصل شد · "+code;}
 function showController(code){
  document.querySelector(".topbar").classList.add("hidden");
  try{if(screen.orientation?.lock)screen.orientation.lock("landscape").catch(()=>{});}catch{}
@@ -166,7 +195,8 @@ function bindAction(id,field){const b=$(id);if(!b)return;b.addEventListener("poi
 bindAnalog("#phoneAnalog");bindAnalog("#gameAnalog");
 bindAction("#controllerShoot","shoot");bindAction("#controllerPass","pass");bindAction("#controllerSprint","sprint");bindAction("#controllerSwitch","switchPlayer");
 bindAction("#shootBtn","shoot");bindAction("#gamePass","pass");bindAction("#gameSprint","sprint");
-$("#quickPlay").onclick=$("#footballPlay").onclick=openFutsal;
+$("#quickPlay").onclick=$("#footballPlay").onclick=()=>openFutsal();
+$("#drivePlay").onclick=()=>openDrive();
 function startGame(){openFutsal()}
 $("#exitGame").onclick=()=>{gameScreen.classList.add("hidden");running=false};
 const canvas=$("#pitch"),ctx=canvas.getContext("2d");
