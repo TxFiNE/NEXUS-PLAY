@@ -133,7 +133,8 @@ function loop(){
  const s=3.4;if(up)playerY-=s;if(down)playerY+=s;if(left)playerX-=s;if(right)playerX+=s;
  playerX=Math.max(60,Math.min(1040,playerX));playerY=Math.max(55,Math.min(565,playerY));
  if(Math.hypot(playerX-ballX,playerY-ballY)<38){ballX+=(ballX-playerX)*.08;ballY+=(ballY-playerY)*.08}
- if(remoteInput.shoot){shooting=true;remoteInput.shoot=false;}if(controllerState.shoot&&roomRole!=="controller"){shooting=true;controllerState.shoot=false;}if(shooting){ballX=Math.min(1060,ballX+9);shooting=false;if(ballX>1035){scoreA++;ballX=550;ballY=310;$("#score").textContent=scoreA+" — "+scoreB}}\n if(remoteInput.pass){passing=true;remoteInput.pass=false;}if(controllerState.pass&&roomRole!=="controller"){passing=true;controllerState.pass=false;}if(passing){ballX=Math.min(1060,ballX+4);passing=false;}
+ if(remoteInput.shoot){shooting=true;remoteInput.shoot=false;}if(controllerState.shoot&&roomRole!=="controller"){shooting=true;controllerState.shoot=false;}if(shooting){ballX=Math.min(1060,ballX+9);shooting=false;if(ballX>1035){scoreA++;ballX=550;ballY=310;$("#score").textContent=scoreA+" — "+scoreB}}
+ if(remoteInput.pass){passing=true;remoteInput.pass=false;}if(controllerState.pass&&roomRole!=="controller"){passing=true;controllerState.pass=false;}if(passing){ballX=Math.min(1060,ballX+4);passing=false;}
  draw();requestAnimationFrame(loop);
 }
 window.addEventListener("keydown",e=>{keys[e.key]=true;if(e.code==="Space"){shooting=true;e.preventDefault()}});
