@@ -9,18 +9,36 @@ const FUTSAL_URL="https://txfine.github.io/nexus-futsal/";
 const DRIVE_URL="https://txfine.github.io/car-drift/";
 const FUTSAL_ORIGIN="https://txfine.github.io";
 let lastNetworkInputAt=0,lastDriveStateAt=0,remoteDrivers=[];
+let futsalReadyLocal=false,remoteFutsalReady=false,futsalStartAnnounced=false,futsalStartAt=0,futsalStartTimer=null,networkMatchStarted=false;
 function syncRemoteInputToGame(){if(!futsalFrame?.contentWindow||futsalFrame.src==="about:blank")return;futsalFrame.contentWindow.postMessage({type:"NEXUS_INPUT",moveX:remoteInput.moveX,moveZ:remoteInput.moveY,shoot:remoteInput.shoot,pass:remoteInput.pass,sprint:remoteInput.sprint,switchPlayer:remoteInput.switchPlayer},"*");}
 function sendRoomGame(payload){if(roomChannel&&(roomRole==="host"||roomRole==="guest"))roomChannel.send({type:"broadcast",event:"game",payload}).catch(()=>{});}
 function openFutsal(broadcast=true){
  close(roomModal);driveOverlay.classList.add("hidden");futsalOverlay.classList.remove("hidden");
  if(broadcast&&roomRole==="host")roomChannel?.send({type:"broadcast",event:"host",payload:{kind:"start",game:"futsal"}}).catch(()=>{});
  if(futsalFrame.src==="about:blank"){futsalStatus.textContent="در حال بارگذاری بازی سه‌بعدی...";futsalFrame.src=FUTSAL_URL;}
- else if(roomRole==="host"||roomRole==="guest")startFutsalNetworkMatch();
+ else if(roomRole==="host"||roomRole==="guest")announceFutsalReady();
 }
-function startFutsalNetworkMatch(){
- const api=futsalFrame.contentWindow?.NexusFutsalAPI;if(!api)return;
- api.startQuickMatch();api.setLocalPlayerId?.(roomRole==="host"?"home_fwd":"away_fwd");
- futsalStatus.textContent="اتصال چندنفره فعال · "+(roomRole==="host"?"تیم میزبان":"تیم مهمان");
+function scheduleFutsalNetworkStart(){
+ if(!futsalReadyLocal||!futsalStartAt||networkMatchStarted)return;
+ if(futsalStartTimer)clearTimeout(futsalStartTimer);
+ const delay=Math.max(0,futsalStartAt-Date.now());
+ futsalStartTimer=setTimeout(()=>{
+  const api=futsalFrame.contentWindow?.NexusFutsalAPI;if(!api)return;
+  api.startQuickMatch();api.setLocalPlayerId?.(roomRole==="host"?"home_fwd":"away_fwd");
+  networkMatchStarted=true;
+  futsalStatus.textContent="چندنفره فعال · "+(roomRole==="host"?"تیم میزبان":"تیم مهمان");
+ },delay);
+}
+function announceFutsalReady(){
+ if(roomRole!=="host"&&roomRole!=="guest")return;
+ futsalReadyLocal=true;
+ sendRoomGame({kind:"futsal-ready",playerId:roomRole==="host"?"home_fwd":"away_fwd"});
+ if(roomRole==="host"&&remoteFutsalReady&&!futsalStartAnnounced){
+  futsalStartAnnounced=true;futsalStartAt=Date.now()+2500;
+  sendRoomGame({kind:"futsal-start",startAt:futsalStartAt});
+  scheduleFutsalNetworkStart();
+ }
+ if(futsalStartAt)scheduleFutsalNetworkStart();
 }
 function closeFutsal(){futsalFrame.contentWindow?.postMessage({type:"NEXUS_CLEAR_INPUT"},"*");futsalFrame.contentWindow?.postMessage({type:"NEXUS_CLEAR_NETWORK_INPUT"},"*");futsalFrame.src="about:blank";futsalOverlay.classList.add("hidden");futsalStatus.textContent="بازی بسته شد";}
 $("#closeFutsal").onclick=closeFutsal;
@@ -109,6 +127,17 @@ async function connectRoomChannel(code,role){
   if(!payload)return;
   if(payload.kind==="input"&&payload.playerId!==(role==="host"?"home_fwd":"away_fwd")){
    futsalFrame.contentWindow?.postMessage({type:"NEXUS_NETWORK_PLAYER_INPUT",playerId:payload.playerId,state:payload.state},"*");
+  }
+  if(payload.kind==="futsal-ready"&&role==="host"){
+   remoteFutsalReady=true;
+   if(futsalReadyLocal&&!futsalStartAnnounced){
+    futsalStartAnnounced=true;futsalStartAt=Date.now()+2500;
+    sendRoomGame({kind:"futsal-start",startAt:futsalStartAt});
+    scheduleFutsalNetworkStart();
+   }
+  }
+  if(payload.kind==="futsal-start"&&role==="guest"){
+   futsalStartAt=Number(payload.startAt)||0;scheduleFutsalNetworkStart();
   }
   if(payload.kind==="drive-state"&&payload.driver){
    const d=payload.driver;
