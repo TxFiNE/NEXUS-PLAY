@@ -123,7 +123,6 @@ async function connectRoomChannel(code,role){
    const playerId=controllerAssignments.get(payload.clientId);if(!playerId)return;
    if(roomGame==="drive"){
     driveFrame.contentWindow?.postMessage({type:"NEXUS_DRIVE_CONTROLLER_INPUT",clientId:payload.clientId,state:payload.state},"*");
-    sendRoomGame({kind:"drive-controller-input",clientId:payload.clientId,state:payload.state});
    }else{
     const futsalState={...payload.state,moveZ:Number(payload.state.moveZ??payload.state.moveY)||0};
     futsalFrame.contentWindow?.postMessage({type:"NEXUS_NETWORK_PLAYER_INPUT",playerId,state:futsalState},"*");
@@ -159,7 +158,6 @@ async function connectRoomChannel(code,role){
   if(payload.kind==="input"&&payload.playerId!==(localFutsalPlayerId||(role==="host"?"home_fwd":"away_fwd"))){
    futsalFrame.contentWindow?.postMessage({type:"NEXUS_NETWORK_PLAYER_INPUT",playerId:payload.playerId,state:{...payload.state,moveZ:Number(payload.state.moveZ??payload.state.moveY)||0}},"*");
   }
-  if(payload.kind==="drive-controller-input"&&role!=="host")driveFrame.contentWindow?.postMessage({type:"NEXUS_DRIVE_CONTROLLER_INPUT",clientId:payload.clientId,state:payload.state},"*");
   if(payload.kind==="futsal-ready"&&role==="host"){
    remoteFutsalReady=true;
    if(futsalReadyLocal&&!futsalStartAnnounced){
