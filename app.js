@@ -32,7 +32,7 @@ function openFutsal(broadcast=true){
  if(roomRole==="host"){roomGame="futsal";$("#roomGameSelect").value="futsal";}
  close(roomModal);driveOverlay.classList.add("hidden");futsalOverlay.classList.remove("hidden");
  if(broadcast&&roomRole==="host")roomChannel?.send({type:"broadcast",event:"host",payload:{kind:"start",game:"futsal"}}).catch(()=>{});
- if(futsalFrame.src==="about:blank"){futsalStatus.textContent="در حال بارگذاری بازی سه‌بعدی...";futsalFrame.onload=()=>futsalFrame.contentWindow?.postMessage({type:"NEXUS_SET_DISPLAY_ONLY",value:true},"*");futsalFrame.src=FUTSAL_URL;}
+ if(futsalFrame.src==="about:blank"){futsalStatus.textContent="در حال بارگذاری بازی سه‌بعدی...";futsalFrame.onload=()=>futsalFrame.contentWindow?.postMessage({type:"NEXUS_SET_DISPLAY_ONLY",value:true},"*");futsalFrame.src=FUTSAL_URL+"?nexusDisplayOnly=1";}
  else if(roomRole==="host"||roomRole==="guest")announceFutsalReady();
 }
 function scheduleFutsalNetworkStart(){
@@ -64,7 +64,7 @@ function openDrive(broadcast=true){
  if(roomRole==="host"){roomGame="drive";$("#roomGameSelect").value="drive";}
  close(roomModal);futsalOverlay.classList.add("hidden");driveOverlay.classList.remove("hidden");
  if(broadcast&&roomRole==="host")roomChannel?.send({type:"broadcast",event:"host",payload:{kind:"start",game:"drive"}}).catch(()=>{});
- if(driveFrame.src==="about:blank"){driveStatus.textContent="در حال بارگذاری REAL DRIVE...";driveFrame.onload=()=>driveFrame.contentWindow?.postMessage({type:"NEXUS_SET_DISPLAY_ONLY",value:true},"*");driveFrame.src=DRIVE_URL;}
+ if(driveFrame.src==="about:blank"){driveStatus.textContent="در حال بارگذاری REAL DRIVE...";driveFrame.onload=()=>driveFrame.contentWindow?.postMessage({type:"NEXUS_SET_DISPLAY_ONLY",value:true},"*");driveFrame.src=DRIVE_URL+"?nexusDisplayOnly=1";}
 }
 function closeDrive(){driveFrame.contentWindow?.postMessage({type:"NEXUS_CLEAR_REMOTE_DRIVERS"},"*");driveFrame.src="about:blank";driveOverlay.classList.add("hidden");driveStatus.textContent="بازی بسته شد";remoteDrivers=[];}
 $("#closeDrive").onclick=closeDrive;
