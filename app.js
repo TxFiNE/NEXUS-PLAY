@@ -146,7 +146,7 @@ async function connectRoomChannel(code,role){
    if(payload.game==="drive")openDrive(false);else openFutsal(false);
   }
   if(role==="controller"&&payload?.kind==="ready")$("#controllerStatus").textContent="متصل به میزبان · "+code;
-  if(role==="controller"&&payload?.kind==="controller-assign"&&payload.clientId===controllerId){controllerPlayerId=payload.playerId;roomGame=payload.game==="drive"?"drive":"futsal";$("#controllerStatus").textContent="کنترل بازیکن: "+controllerPlayerId;}
+  if(role==="controller"&&payload?.kind==="controller-assign"&&payload.clientId===controllerId){controllerPlayerId=payload.playerId;roomGame=payload.game==="drive"?"drive":"futsal";$("#controllerStatus").textContent=roomGame==="drive"?"کنترل REAL DRIVE":"کنترل بازیکن: "+controllerPlayerId;$("#controllerShoot").textContent=roomGame==="drive"?"ترمز دستی":"شوت";$("#controllerPass").textContent=roomGame==="drive"?"ترمز":"پاس";$("#controllerSprint").textContent=roomGame==="drive"?"گاز":"سرعت";$("#controllerSwitch").textContent=roomGame==="drive"?"دوربین":"تعویض بازیکن";}
  });
  channel.on("broadcast",{event:"game"},({payload})=>{
   if(!payload)return;
