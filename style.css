@@ -139,3 +139,5 @@ body[data-device="tv"] button:focus-visible,body[data-device="tv"] a:focus-visib
 .layout-tools-card input{display:block;width:100%;margin-top:9px;accent-color:#398cff}
 .layout-reset{width:100%;margin-top:8px;background:#1a2536}
 @media (orientation:portrait) and (max-width:900px){.controller-screen[data-layout="mirrored"] .controller-layout{flex-direction:column-reverse}}
+
+.controller-layout{direction:ltr}
