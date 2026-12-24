@@ -132,6 +132,20 @@ async function connectRoomChannel(code,role){
    channel.send({type:"broadcast",event:"host",payload:{kind:"controller-assign",clientId:payload.clientId,playerId,game:roomGame}}).catch(()=>{});
    $("#roomStatus").textContent="🎮 کنترلر متصل شد · "+playerId;return;
   }
+  if(payload.kind==="side-select"&&payload.clientId&&["home","away"].includes(payload.side)&&roomGame==="futsal"){
+   const selectedId=payload.side+"_fwd";
+   const hostSide=(localFutsalPlayerId||"home_fwd").startsWith("away_")?"away":"home";
+   if(hostSide===payload.side){
+    const hostSideOpposite=payload.side==="home"?"away":"home";
+    localFutsalPlayerId=hostSideOpposite+"_fwd";
+    futsalFrame.contentWindow?.postMessage({type:"NEXUS_FORCE_SIDE",side:hostSideOpposite,playerId:localFutsalPlayerId},"*");
+   }
+   controllerAssignments.set(payload.clientId,selectedId);
+   channel.send({type:"broadcast",event:"host",payload:{kind:"controller-assign",clientId:payload.clientId,playerId:selectedId,game:"futsal"}}).catch(()=>{});
+   sendRoomGame({kind:"side-selected",playerId:selectedId,side:payload.side,mode:"quick",role:"host"});
+   $("#roomStatus").textContent="🎮 کنترلر تیم "+(payload.side==="home"?"میزبان":"مهمان")+" را انتخاب کرد";
+   return;
+  }
   if(payload.kind==="input"&&payload.state&&payload.clientId){
    const playerId=controllerAssignments.get(payload.clientId);if(!playerId)return;
    if(roomGame==="drive"){
@@ -159,7 +173,7 @@ async function connectRoomChannel(code,role){
    if(payload.game==="drive")openDrive(false);else openFutsal(false);
   }
   if(role==="controller"&&payload?.kind==="ready")$("#controllerStatus").textContent="متصل به میزبان · "+code;
-  if(role==="controller"&&payload?.kind==="controller-assign"&&payload.clientId===controllerId){controllerPlayerId=payload.playerId;roomGame=payload.game==="drive"?"drive":"futsal";$("#controllerStatus").textContent=roomGame==="drive"?"کنترل REAL DRIVE":"کنترل بازیکن: "+controllerPlayerId;$("#controllerShoot").textContent=roomGame==="drive"?"ترمز دستی":"شوت";$("#controllerPass").textContent=roomGame==="drive"?"ترمز":"پاس";$("#controllerSprint").textContent=roomGame==="drive"?"گاز":"سرعت";$("#controllerSwitch").textContent=roomGame==="drive"?"دوربین":"تعویض بازیکن";}
+  if(role==="controller"&&payload?.kind==="controller-assign"&&payload.clientId===controllerId){controllerPlayerId=payload.playerId;roomGame=payload.game==="drive"?"drive":"futsal";controllerLayoutGame=roomGame;applyControllerLayout();$("#controllerStatus").textContent=roomGame==="drive"?"کنترل REAL DRIVE":"کنترل بازیکن: "+controllerPlayerId;$("#controllerShoot").textContent=roomGame==="drive"?"ترمز دستی":"شوت";$("#controllerPass").textContent=roomGame==="drive"?"ترمز":"پاس";$("#controllerSprint").textContent=roomGame==="drive"?"گاز":"سرعت";$("#controllerSwitch").textContent=roomGame==="drive"?"دوربین":"تعویض بازیکن";}
  });
  channel.on("broadcast",{event:"game"},({payload})=>{
   if(!payload)return;
@@ -244,33 +258,72 @@ $("#confirmRoom").onclick=async()=>{
  catch(e){setRoomStatus(e.message)}
 };
 function showRoomConnected(code){close(roomModal);$("#roomStatus").textContent="بازیکن مهمان متصل شد · "+code;}
-const CONTROLLER_LAYOUT_DEFAULTS={mode:"classic",buttonScale:100,analogScale:100};
-let controllerLayout={...CONTROLLER_LAYOUT_DEFAULTS};
-try{controllerLayout={...CONTROLLER_LAYOUT_DEFAULTS,...JSON.parse(localStorage.nexusControllerLayout||"{}")}}catch{}
+const CONTROLLER_LAYOUT_DEFAULTS={mode:"classic",buttonScale:100,analogScale:100,analogX:4,analogY:48,buttonsX:72,buttonsY:42};
+const CONTROLLER_LAYOUT_PROFILES={futsal:{...CONTROLLER_LAYOUT_DEFAULTS},drive:{...CONTROLLER_LAYOUT_DEFAULTS,analogX:5,analogY:48,buttonsX:73,buttonsY:40}};
+try{const saved=JSON.parse(localStorage.nexusControllerLayouts||"{}");for(const game of ["futsal","drive"])CONTROLLER_LAYOUT_PROFILES[game]={...CONTROLLER_LAYOUT_DEFAULTS,...CONTROLLER_LAYOUT_PROFILES[game],...(saved[game]||{})}}catch{}
+let controllerLayoutGame=roomGame==="drive"?"drive":"futsal";
+let controllerLayout=CONTROLLER_LAYOUT_PROFILES[controllerLayoutGame];
+let controllerPositionEditing=false;
+function saveControllerProfiles(){localStorage.nexusControllerLayouts=JSON.stringify(CONTROLLER_LAYOUT_PROFILES)}
+function ensureControllerDragHandles(){
+ for(const [selector,label] of [["#phoneAnalog","آنالوگ"],["#controllerScreen .action-pad","دکمه‌ها"]]){
+  const el=document.querySelector(selector);if(!el||el.querySelector(".layout-drag-handle"))continue;
+  const handle=document.createElement("button");handle.type="button";handle.className="layout-drag-handle";handle.textContent="⠿ "+label;handle.setAttribute("aria-label","جابجایی "+label);el.appendChild(handle);
+  let pointer=null;
+  handle.addEventListener("pointerdown",e=>{if(!controllerPositionEditing)return;e.preventDefault();e.stopPropagation();pointer=e.pointerId;handle.setPointerCapture(pointer)});
+  handle.addEventListener("pointermove",e=>{
+   if(pointer!==e.pointerId||!controllerPositionEditing)return;
+   const area=document.querySelector("#controllerScreen .controller-layout").getBoundingClientRect();
+   const rect=el.getBoundingClientRect();
+   const x=Math.max(0,Math.min(100-(rect.width/area.width*100),((e.clientX-area.left-rect.width/2)/area.width)*100));
+   const y=Math.max(0,Math.min(100-(rect.height/area.height*100),((e.clientY-area.top-rect.height/2)/area.height)*100));
+   if(selector==="#phoneAnalog"){controllerLayout.analogX=Math.round(x);controllerLayout.analogY=Math.round(y)}
+   else{controllerLayout.buttonsX=Math.round(x);controllerLayout.buttonsY=Math.round(y)}
+   applyControllerLayout();
+  });
+  const finish=()=>{if(pointer!==null){pointer=null;saveControllerProfiles()}};
+  ["pointerup","pointercancel","lostpointercapture"].forEach(ev=>handle.addEventListener(ev,finish));
+ }
+}
 function applyControllerLayout(){
  const screen=$("#controllerScreen");if(!screen)return;
+ controllerLayout=CONTROLLER_LAYOUT_PROFILES[controllerLayoutGame];
  screen.dataset.layout=controllerLayout.mode==="mirrored"?"mirrored":"classic";
- document.documentElement.style.setProperty("--controller-button-scale",String(Math.max(75,Math.min(125,controllerLayout.buttonScale))/100));
- document.documentElement.style.setProperty("--controller-analog-scale",String(Math.max(75,Math.min(125,controllerLayout.analogScale))/100));
- const bs=$("#controllerButtonScale"),as=$("#controllerAnalogScale");
- if(bs)bs.value=String(controllerLayout.buttonScale);if(as)as.value=String(controllerLayout.analogScale);
+ screen.dataset.layoutGame=controllerLayoutGame;
+ screen.classList.toggle("editing-layout",controllerPositionEditing);
+ screen.style.setProperty("--controller-button-scale",String(Math.max(75,Math.min(135,controllerLayout.buttonScale))/100));
+ screen.style.setProperty("--controller-analog-scale",String(Math.max(75,Math.min(135,controllerLayout.analogScale))/100));
+ screen.style.setProperty("--analog-x",controllerLayout.analogX+"%");
+ screen.style.setProperty("--analog-y",controllerLayout.analogY+"%");
+ screen.style.setProperty("--buttons-x",controllerLayout.buttonsX+"%");
+ screen.style.setProperty("--buttons-y",controllerLayout.buttonsY+"%");
+ const bs=$("#controllerButtonScale"),as=$("#controllerAnalogScale"),gs=$("#controllerLayoutGame");
+ if(bs)bs.value=String(controllerLayout.buttonScale);if(as)as.value=String(controllerLayout.analogScale);if(gs)gs.value=controllerLayoutGame;
  $("#controllerButtonScaleValue").textContent=controllerLayout.buttonScale+"٪";
  $("#controllerAnalogScaleValue").textContent=controllerLayout.analogScale+"٪";
  document.querySelectorAll("[data-controller-layout]").forEach(b=>b.classList.toggle("active",b.dataset.controllerLayout===controllerLayout.mode));
+ const edit=$("#toggleControllerPosition");if(edit)edit.classList.toggle("active",controllerPositionEditing);
+ ensureControllerDragHandles();
 }
-function saveControllerLayout(){localStorage.nexusControllerLayout=JSON.stringify(controllerLayout);applyControllerLayout()}
+function saveControllerLayout(){saveControllerProfiles();applyControllerLayout()}
 $("#openControllerLayout").onclick=()=>{applyControllerLayout();open($("#controllerLayoutTools"))};
-$("#closeControllerLayout").onclick=()=>close($("#controllerLayoutTools"));
+$("#closeControllerLayout").onclick=()=>{controllerPositionEditing=false;applyControllerLayout();close($("#controllerLayoutTools"))};
+$("#controllerLayoutGame").addEventListener("change",e=>{controllerLayoutGame=e.target.value==="drive"?"drive":"futsal";controllerPositionEditing=false;applyControllerLayout()});
+$("#toggleControllerPosition").onclick=()=>{controllerPositionEditing=!controllerPositionEditing;applyControllerLayout()};
 document.querySelectorAll("[data-controller-layout]").forEach(b=>b.addEventListener("click",()=>{controllerLayout.mode=b.dataset.controllerLayout;saveControllerLayout()}));
 $("#controllerButtonScale").addEventListener("input",e=>{controllerLayout.buttonScale=Number(e.target.value);saveControllerLayout()});
 $("#controllerAnalogScale").addEventListener("input",e=>{controllerLayout.analogScale=Number(e.target.value);saveControllerLayout()});
-$("#resetControllerLayout").onclick=()=>{controllerLayout={...CONTROLLER_LAYOUT_DEFAULTS};saveControllerLayout()};
+$("#resetControllerLayout").onclick=()=>{CONTROLLER_LAYOUT_PROFILES[controllerLayoutGame]={...CONTROLLER_LAYOUT_DEFAULTS,...(controllerLayoutGame==="drive"?{analogX:5,analogY:48,buttonsX:73,buttonsY:40}:{})};controllerPositionEditing=false;saveControllerLayout()};
+$("#openControllerSide").onclick=()=>{if(roomGame!=="futsal"){alert("انتخاب تیم فقط برای بازی فوتبال فعال است.");return}open($("#controllerSideTools"))};
+$("#closeControllerSide").onclick=()=>close($("#controllerSideTools"));
+document.querySelectorAll("[data-controller-side]").forEach(b=>b.addEventListener("click",()=>{sendControl({kind:"side-select",side:b.dataset.controllerSide});close($("#controllerSideTools"));$("#controllerStatus").textContent="درخواست انتخاب تیم ارسال شد..."}));
 applyControllerLayout();
 function showController(code){
  document.querySelector(".topbar").classList.add("hidden");
  try{if(screen.orientation?.lock)screen.orientation.lock("landscape").catch(()=>{});}catch{}
  $("main").classList.add("hidden");
  controllerScreen.classList.remove("hidden");
+ controllerLayoutGame=roomGame==="drive"?"drive":"futsal";applyControllerLayout();
  $("#controllerStatus").textContent="متصل · اتاق "+code;
 }
 async function leaveController(){
