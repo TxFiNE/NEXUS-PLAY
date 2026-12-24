@@ -54,7 +54,7 @@ window.addEventListener("message",e=>{
  if(e.source===futsalFrame?.contentWindow){
   if(e.data?.type==="NEXUS_FUTSAL_READY"){
    futsalStatus.textContent="بازی آماده است · نسخه "+(e.data.version||"3D");
-   if(roomRole==="host"||roomRole==="guest")startFutsalNetworkMatch();
+   if(roomRole==="host"||roomRole==="guest")announceFutsalReady();
   }
   if(e.data?.type==="NEXUS_FUTSAL_LOCAL_INPUT"&&(roomRole==="host"||roomRole==="guest")){
    const now=Date.now();if(now-lastNetworkInputAt>75){lastNetworkInputAt=now;sendRoomGame({kind:"input",playerId:roomRole==="host"?"home_fwd":"away_fwd",state:e.data.state});}
