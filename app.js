@@ -3,6 +3,15 @@ const DEFAULT_SUPABASE_KEY="sb_publishable_xy4yy2icKGPTLXbtbnpcTg_ixcwCUwm";
 let createClientFn=null;
 const $=s=>document.querySelector(s);
 const roomModal=$("#roomModal"),settingsModal=$("#settingsModal"),gameScreen=$("#gameScreen"),controllerScreen=$("#controllerScreen");
+const futsalOverlay=$("#futsalOverlay"),futsalFrame=$("#futsalFrame"),futsalStatus=$("#futsalStatus");
+const FUTSAL_URL="https://txfine.github.io/nexus-futsal/";
+const FUTSAL_ORIGIN="https://txfine.github.io";
+function syncRemoteInputToGame(){if(!futsalFrame?.contentWindow||futsalFrame.src==="about:blank")return;futsalFrame.contentWindow.postMessage({type:"NEXUS_INPUT",moveX:remoteInput.moveX,moveZ:remoteInput.moveY,shoot:remoteInput.shoot,pass:remoteInput.pass,sprint:remoteInput.sprint,switchPlayer:remoteInput.switchPlayer},"*");}
+window.addEventListener("message",e=>{if(e.origin!==FUTSAL_ORIGIN||e.source!==futsalFrame?.contentWindow)return;if(e.data?.type==="NEXUS_FUTSAL_READY")futsalStatus.textContent="بازی آماده است · نسخه "+(e.data.version||"3D");});
+futsalFrame?.addEventListener("load",syncRemoteInputToGame);
+function openFutsal(){close(roomModal);futsalOverlay.classList.remove("hidden");if(futsalFrame.src==="about:blank"){futsalStatus.textContent="در حال بارگذاری بازی سه‌بعدی...";futsalFrame.src=FUTSAL_URL;}else syncRemoteInputToGame();}
+function closeFutsal(){futsalFrame.contentWindow?.postMessage({type:"NEXUS_CLEAR_INPUT"},"*");futsalFrame.src="about:blank";futsalOverlay.classList.add("hidden");futsalStatus.textContent="بازی بسته شد";}
+$("#closeFutsal").onclick=closeFutsal;
 let roomMode="create",roomCode="",player={name:localStorage.nexusName||"بازیکن"};
 let supabase=null,roomChannel=null,roomRole=null,remoteKeys={},remoteInput={moveX:0,moveY:0,shoot:false,pass:false,sprint:false,switchPlayer:false},running=false,keys={},playerX=300,playerY=310,ballX=550,ballY=310,scoreA=0,scoreB=0,shooting=false,passing=false;
 $("#playerName").value=player.name;
@@ -31,6 +40,7 @@ async function connectRoomChannel(code,role){
  channel.on("broadcast",{event:"controller"},({payload})=>{
   if(role!=="host"||!payload)return;
   if(payload.kind==="hello"){$("#roomStatus").textContent="🎮 کنترلر گوشی متصل شد؛ آماده بازی!";return}
+  if(payload.kind==="input"&&payload.state){remoteInput={...remoteInput,...payload.state};syncRemoteInputToGame();return}
   if(payload.kind==="key"&&["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(payload.key)){remoteKeys[payload.key]=!!payload.down}
   if(payload.kind==="shoot")shooting=true;
  });
@@ -117,8 +127,8 @@ function bindAction(id,field){const b=$(id);if(!b)return;b.addEventListener("poi
 bindAnalog("#phoneAnalog");bindAnalog("#gameAnalog");
 bindAction("#controllerShoot","shoot");bindAction("#controllerPass","pass");bindAction("#controllerSprint","sprint");bindAction("#controllerSwitch","switchPlayer");
 bindAction("#shootBtn","shoot");bindAction("#gamePass","pass");bindAction("#gameSprint","sprint");
-$("#quickPlay").onclick=$("#footballPlay").onclick=()=>startGame();
-function startGame(){close(roomModal);gameScreen.classList.remove("hidden");initGame()}
+$("#quickPlay").onclick=$("#footballPlay").onclick=openFutsal;
+function startGame(){openFutsal()}
 $("#exitGame").onclick=()=>{gameScreen.classList.add("hidden");running=false};
 const canvas=$("#pitch"),ctx=canvas.getContext("2d");
 function initGame(){running=true;playerX=300;playerY=310;ballX=550;ballY=310;scoreA=scoreB=0;$("#score").textContent="۰ — ۰";draw();requestAnimationFrame(loop)}
