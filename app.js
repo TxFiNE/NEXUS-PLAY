@@ -83,11 +83,13 @@ $("#confirmRoom").onclick=async()=>{
 };
 function showController(code){
  document.querySelector(".topbar").classList.add("hidden");
+ try{if(screen.orientation?.lock)screen.orientation.lock("landscape").catch(()=>{});}catch{}
  $("main").classList.add("hidden");
  controllerScreen.classList.remove("hidden");
  $("#controllerStatus").textContent="متصل · اتاق "+code;
 }
 async function leaveController(){
+ try{screen.orientation?.unlock?.()}catch{}
  if(roomChannel&&roomRole==="controller")await removeRoomChannel();
  roomRole=null;controllerScreen.classList.add("hidden");
  document.querySelector(".topbar").classList.remove("hidden");$("main").classList.remove("hidden");
