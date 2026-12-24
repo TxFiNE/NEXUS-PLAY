@@ -1,31 +1,28 @@
 # NEXUS PLAY
 
-A lightweight, browser-based gaming hub prototype with a console-inspired dashboard and a playable arcade football demo.
+A lightweight browser gaming hub with a console-inspired dashboard, a playable arcade football demo, and a phone-as-controller prototype powered by Supabase Realtime.
 
-## Run locally
+## Run / publish
 
-Open `index.html` in a modern browser. No build step or package installation is required.
+The site is static. Publish the repository root with GitHub Pages (branch main, folder /(root)).
 
-## Publish with GitHub Pages
+## Configure realtime controller
 
-1. Open the repository Settings.
-2. Select **Pages** in the sidebar.
-3. Under **Build and deployment**, choose **Deploy from a branch**.
-4. Select branch `main` and folder `/ (root)`, then Save.
-5. Wait for the Pages deployment to finish. The site URL will appear in the Pages section.
+1. Create a free Supabase project at https://supabase.com/dashboard.
+2. Wait for the project to finish provisioning.
+3. In the project dashboard, open Project Settings → API (or the API keys page).
+4. Copy the Project URL and the public anon / publishable key. Never use the service_role or secret key in the browser.
+5. Open NEXUS PLAY, select Settings (gear icon), paste the URL and public key, and save.
+6. On the host computer / TV browser, select Create room. The app creates a temporary six-digit room code.
+7. On the phone, open the same website, select Join with code, enter the six digits, and connect.
+8. Start the football demo on the host. The phone's directional pad and Shoot button send controller events to the host through Supabase Realtime.
 
-## Current prototype scope
+No database table or SQL setup is required for this prototype; it uses public Realtime Broadcast channels. Both devices need internet access and must use the same Supabase project settings.
 
-- Console-inspired NEXUS dashboard.
-- Responsive game library and settings panel.
-- Single-player arcade football demo (keyboard and touch controls).
-- Room interface is currently a visual/local prototype only; room codes do not connect players yet.
-- Online multiplayer requires a separately configured realtime backend. Do not put service-role keys or private secrets in frontend code.
+## Important limitations
 
-## Controls
-
-Use WASD or arrow keys to move. Press Space to shoot. Touch controls are available on supported touch screens.
-
-## Notes
-
-This is an early prototype, not a production multiplayer service. External font loading may depend on network access; system font fallbacks are included.
+- This is an early prototype, not a production multiplayer game. The phone acts as a remote controller for the host's game; it does not yet create a separate online player or synchronize a full multiplayer match.
+- Six-digit room codes are temporary convenience codes, not strong authentication. Only share them with people you trust; do not send sensitive data through these channels.
+- Realtime availability and latency depend on the Supabase project limits and the network/ISP. Test on the networks where you intend to play.
+- External font and Supabase JavaScript CDN loading require network access.
+- Never put Supabase service_role or secret keys in frontend code.
