@@ -40,14 +40,14 @@ function announceFutsalReady(){
  }
  if(futsalStartAt)scheduleFutsalNetworkStart();
 }
-function closeFutsal(){futsalFrame.contentWindow?.postMessage({type:"NEXUS_CLEAR_INPUT"},"*");futsalFrame.contentWindow?.postMessage({type:"NEXUS_CLEAR_NETWORK_INPUT"},"*");futsalFrame.src="about:blank";futsalOverlay.classList.add("hidden");futsalStatus.textContent="بازی بسته شد";}
+function closeFutsal(){futsalFrame.contentWindow?.postMessage({type:"NEXUS_CLEAR_INPUT"},"*");futsalFrame.contentWindow?.postMessage({type:"NEXUS_CLEAR_NETWORK_INPUT"},"*");futsalFrame.src="about:blank";futsalOverlay.classList.add("hidden");futsalStatus.textContent="بازی بسته شد";futsalReadyLocal=false;networkMatchStarted=false;if(futsalStartTimer)clearTimeout(futsalStartTimer);}
 $("#closeFutsal").onclick=closeFutsal;
 function openDrive(broadcast=true){
  close(roomModal);futsalOverlay.classList.add("hidden");driveOverlay.classList.remove("hidden");
  if(broadcast&&roomRole==="host")roomChannel?.send({type:"broadcast",event:"host",payload:{kind:"start",game:"drive"}}).catch(()=>{});
  if(driveFrame.src==="about:blank"){driveStatus.textContent="در حال بارگذاری REAL DRIVE...";driveFrame.src=DRIVE_URL;}
 }
-function closeDrive(){driveFrame.contentWindow?.postMessage({type:"NEXUS_CLEAR_REMOTE_DRIVERS"},"*");driveFrame.src="about:blank";driveOverlay.classList.add("hidden");driveStatus.textContent="بازی بسته شد";}
+function closeDrive(){driveFrame.contentWindow?.postMessage({type:"NEXUS_CLEAR_REMOTE_DRIVERS"},"*");driveFrame.src="about:blank";driveOverlay.classList.add("hidden");driveStatus.textContent="بازی بسته شد";remoteDrivers=[];}
 $("#closeDrive").onclick=closeDrive;
 window.addEventListener("message",e=>{
  if(e.origin!==FUTSAL_ORIGIN)return;
@@ -95,7 +95,7 @@ async function getSupabase(){
 }
 async function removeRoomChannel(){
  if(roomChannel&&supabase){try{await supabase.removeChannel(roomChannel)}catch{}}
- roomChannel=null;remoteKeys={};
+ roomChannel=null;roomRole=null;remoteKeys={};
 }
 async function connectRoomChannel(code,role){
  const client=await getSupabase();
@@ -168,6 +168,9 @@ async function connectRoomChannel(code,role){
 function makeRoomCode(){const a=new Uint32Array(1);crypto.getRandomValues(a);return String(a[0]%1000000).padStart(6,"0")}
 async function showRoom(mode){
  roomMode=mode;
+ futsalReadyLocal=false;remoteFutsalReady=false;futsalStartAnnounced=false;futsalStartAt=0;networkMatchStarted=false;
+ if(futsalStartTimer){clearTimeout(futsalStartTimer);futsalStartTimer=null;}
+ remoteDrivers=[];
  if(mode==="create")roomGame=$("#roomGameSelect").value||"futsal";
  $("#modalTitle").textContent=mode==="create"?"کد اتصال اتاق تو":"اتصال به اتاق دوستت";
  $("#roomCode").style.display=mode==="create"?"block":"none";
