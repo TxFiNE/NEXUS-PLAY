@@ -181,3 +181,31 @@ body[data-device="tv"] button:focus-visible,body[data-device="tv"] a:focus-visib
  #controllerScreen .analog-ring,#controllerScreen .action-pad .shoot{animation:none!important}
  #controllerScreen .controller-layout>.analog,#controllerScreen .controller-layout>.action-pad{transition:none!important}
 }
+
+
+/* NEXUS PLAY motion + lightweight rendering polish */
+.hero-console{animation:consoleFloat 5.5s ease-in-out infinite;transform-origin:50% 50%}
+.orb{animation:orbBreath 6s ease-in-out infinite}
+.floating-tag{animation:tagFloat 4.2s ease-in-out infinite}
+.game-card{contain:layout paint;transition:transform .24s cubic-bezier(.2,.8,.2,1),border-color .24s ease,box-shadow .24s ease}
+.game-card:hover{transform:translateY(-5px);border-color:#3f83d8;box-shadow:0 18px 42px #0006,0 0 24px #2f80ff18}
+.pitch-mini{transition:filter .25s ease}
+.game-card:hover .pitch-mini{filter:brightness(1.16)}
+.ball{animation:ballHover 2.2s ease-in-out infinite}
+.primary,.secondary,.play-btn,.icon-btn,.profile{transition:transform .16s ease,filter .18s ease,box-shadow .18s ease,border-color .18s ease}
+.primary:active,.secondary:active,.play-btn:active{transform:scale(.96)}
+.section{content-visibility:auto;contain-intrinsic-size:auto 380px}
+@keyframes consoleFloat{0%,100%{translate:0 0;rotate:0deg}50%{translate:0 -10px;rotate:1.5deg}}
+@keyframes orbBreath{0%,100%{opacity:.7;scale:1}50%{opacity:1;scale:1.07}}
+@keyframes tagFloat{0%,100%{translate:0 0}50%{translate:0 -5px}}
+@keyframes ballHover{0%,100%{translate:0 0}50%{translate:0 -8px}}
+@media(max-width:720px){
+ .topbar{backdrop-filter:blur(9px)}
+ .ambient{opacity:.72}
+ .game-card:hover{transform:none}
+ .hero-console{animation-duration:7s}
+}
+@media(prefers-reduced-motion:reduce){
+ .hero-console,.orb,.floating-tag,.ball{animation:none!important}
+ .game-card,.primary,.secondary,.play-btn{transition:none!important}
+}
