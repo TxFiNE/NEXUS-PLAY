@@ -73,3 +73,49 @@
  .controller-screen:after{display:none}
  .rotate-hint{display:none}
 }
+
+
+/* Explicit device profiles: the selected device wins over browser viewport guessing. */
+#deviceTypeSelect,#roomDeviceSelect{display:block;width:100%;margin-top:7px;background:#0a1220;color:#eaf3ff;border:1px solid #2a3a53;border-radius:9px;padding:11px;font:13px Vazirmatn}
+.device-field{display:block;color:#9cacc4;font-size:11px;margin:12px 0}
+.device-welcome{max-width:560px}
+.device-welcome h2{margin-bottom:8px}
+.device-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:22px}
+.device-option{min-height:124px;border:1px solid #2c4567;border-radius:14px;background:linear-gradient(145deg,#142743,#0b1422);color:#eaf3ff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;cursor:pointer;font:inherit;transition:.18s}
+.device-option:hover,.device-option:focus-visible{border-color:#4b9cff;background:#17365e;outline:2px solid #398cff55}
+.device-option span{font-size:30px;color:#75b5ff}
+.device-option b{font-size:14px}
+.device-option small{font-size:10px;color:#9db1cd}
+body[data-device="mobile"] .topbar{padding-inline:3vw}
+body[data-device="mobile"] nav{gap:9px}
+body[data-device="mobile"] nav a{font-size:10px}
+body[data-device="mobile"] .welcome{grid-template-columns:1fr;padding-top:24px}
+body[data-device="mobile"] .hero-art{grid-row:1;height:180px}
+body[data-device="mobile"] .games{grid-template-columns:1fr}
+body[data-device="mobile"] .room-panel{flex-wrap:wrap}
+body[data-device="mobile"] .room-copy{min-width:70%}
+body[data-device="mobile"] .room-actions{width:100%}
+body[data-device="mobile"] .room-actions button{flex:1}
+body[data-device="desktop"] main{max-width:1440px;padding-inline:5vw}
+body[data-device="desktop"] .welcome{min-height:460px}
+body[data-device="desktop"] .games{grid-template-columns:repeat(2,minmax(0,1fr))}
+body[data-device="tv"]{font-size:clamp(16px,1.1vw,22px)}
+body[data-device="tv"] .topbar{height:clamp(82px,7vh,112px);padding-inline:5vw}
+body[data-device="tv"] nav{gap:clamp(28px,3vw,56px)}
+body[data-device="tv"] nav a,body[data-device="tv"] .profile{font-size:clamp(15px,1.2vw,21px)}
+body[data-device="tv"] main{max-width:1900px;padding-inline:6vw}
+body[data-device="tv"] .welcome{min-height:55vh}
+body[data-device="tv"] .welcome h1{font-size:clamp(58px,5vw,92px)}
+body[data-device="tv"] .muted{font-size:clamp(15px,1.2vw,21px)}
+body[data-device="tv"] .section h2{font-size:clamp(30px,2.4vw,42px)}
+body[data-device="tv"] .games{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+body[data-device="tv"] .game-art,body[data-device="tv"] .coming-art{height:clamp(220px,24vh,360px)}
+body[data-device="tv"] .game-info h3{font-size:clamp(18px,1.4vw,25px)}
+body[data-device="tv"] .game-info p{font-size:clamp(13px,1vw,18px)}
+body[data-device="tv"] .play-btn{width:58px;height:58px;font-size:20px}
+body[data-device="tv"] .room-panel{padding:34px;gap:28px}
+body[data-device="tv"] .room-copy h3{font-size:clamp(19px,1.5vw,27px)}
+body[data-device="tv"] .room-copy p{font-size:clamp(13px,1vw,18px)}
+body[data-device="tv"] button,body[data-device="tv"] a{outline-offset:5px}
+body[data-device="tv"] button:focus-visible,body[data-device="tv"] a:focus-visible{outline:3px solid #64b2ff;box-shadow:0 0 0 6px #398cff33}
+@media(max-width:720px){.device-options{grid-template-columns:1fr}.device-option{min-height:76px;display:grid;grid-template-columns:45px 1fr;justify-items:start;padding:10px 18px}.device-option span{grid-row:span 2}.device-option small{grid-column:2}}

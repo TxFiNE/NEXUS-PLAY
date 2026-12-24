@@ -2,7 +2,16 @@ const DEFAULT_SUPABASE_URL="https://qqchdzgjafkthwpotypl.supabase.co";
 const DEFAULT_SUPABASE_KEY="sb_publishable_xy4yy2icKGPTLXbtbnpcTg_ixcwCUwm";
 let createClientFn=null;
 const $=s=>document.querySelector(s);
-const roomModal=$("#roomModal"),settingsModal=$("#settingsModal"),gameScreen=$("#gameScreen"),controllerScreen=$("#controllerScreen");
+const roomModal=$("#roomModal"),settingsModal=$("#settingsModal"),gameScreen=$("#gameScreen"),controllerScreen=$("#controllerScreen"),deviceWelcomeModal=$("#deviceWelcomeModal");
+const DEVICE_TYPES=["mobile","desktop","tv"];
+function detectDeviceType(){return matchMedia("(max-width: 720px)").matches?"mobile":"desktop"}
+function applyDeviceType(type,save=true){if(!DEVICE_TYPES.includes(type))type=detectDeviceType();document.body.dataset.device=type;localStorage.nexusDeviceType=type;if($("#deviceTypeSelect"))$("#deviceTypeSelect").value=type;if($("#roomDeviceSelect"))$("#roomDeviceSelect").value=type;if(save)localStorage.nexusDeviceChosen="1";}
+applyDeviceType(localStorage.nexusDeviceType||detectDeviceType(),false);
+if(!localStorage.nexusDeviceChosen)deviceWelcomeModal.classList.remove("hidden");
+document.querySelectorAll("[data-device-choice]").forEach(button=>button.addEventListener("click",()=>{applyDeviceType(button.dataset.deviceChoice);close(deviceWelcomeModal)}));
+$("#deviceTypeSelect").value=document.body.dataset.device;
+$("#roomDeviceSelect").value=document.body.dataset.device;
+$("#roomDeviceSelect").addEventListener("change",e=>applyDeviceType(e.target.value));
 const futsalOverlay=$("#futsalOverlay"),futsalFrame=$("#futsalFrame"),futsalStatus=$("#futsalStatus");
 const driveOverlay=$("#driveOverlay"),driveFrame=$("#driveFrame"),driveStatus=$("#driveStatus");
 const FUTSAL_URL="https://txfine.github.io/nexus-futsal/";
@@ -95,8 +104,8 @@ function open(m){m.classList.remove("hidden")}
 function close(m){m.classList.add("hidden")}
 function setRoomStatus(t){$("#roomStatus").textContent=t}
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>{close(roomModal);close(settingsModal)});
-$("#settingsBtn").onclick=()=>open(settingsModal);
-$("#saveSettings").onclick=()=>{localStorage.nexusName=$("#playerName").value.trim()||"بازیکن";localStorage.nexusSbUrl=$("#sbUrl").value.trim().replace(/\/$/,"");localStorage.nexusSbKey=$("#sbKey").value.trim();player.name=localStorage.nexusName;supabase=null;alert("تنظیمات ذخیره شد.");close(settingsModal)};
+$("#settingsBtn").onclick=()=>{$("#deviceTypeSelect").value=document.body.dataset.device;open(settingsModal)};
+$("#saveSettings").onclick=()=>{applyDeviceType($("#deviceTypeSelect").value);localStorage.nexusName=$("#playerName").value.trim()||"بازیکن";localStorage.nexusSbUrl=$("#sbUrl").value.trim().replace(/\/$/,"");localStorage.nexusSbKey=$("#sbKey").value.trim();player.name=localStorage.nexusName;supabase=null;alert("تنظیمات ذخیره شد.");close(settingsModal)};
 async function getSupabase(){
  const url=(localStorage.nexusSbUrl||DEFAULT_SUPABASE_URL).trim(),key=(localStorage.nexusSbKey||DEFAULT_SUPABASE_KEY).trim();
  if(!url||!key)throw new Error("تنظیمات اتصال Supabase کامل نیست.");
@@ -198,6 +207,7 @@ async function connectRoomChannel(code,role){
 function makeRoomCode(){const a=new Uint32Array(1);crypto.getRandomValues(a);return String(a[0]%1000000).padStart(6,"0")}
 async function showRoom(mode){
  roomMode=mode;
+ $("#roomDeviceSelect").value=document.body.dataset.device;
  futsalReadyLocal=false;remoteFutsalReady=false;futsalStartAnnounced=false;futsalStartAt=0;networkMatchStarted=false;
  if(futsalStartTimer){clearTimeout(futsalStartTimer);futsalStartTimer=null;}
  remoteDrivers=[];
