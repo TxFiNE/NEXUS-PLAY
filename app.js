@@ -244,6 +244,28 @@ $("#confirmRoom").onclick=async()=>{
  catch(e){setRoomStatus(e.message)}
 };
 function showRoomConnected(code){close(roomModal);$("#roomStatus").textContent="بازیکن مهمان متصل شد · "+code;}
+const CONTROLLER_LAYOUT_DEFAULTS={mode:"classic",buttonScale:100,analogScale:100};
+let controllerLayout={...CONTROLLER_LAYOUT_DEFAULTS};
+try{controllerLayout={...CONTROLLER_LAYOUT_DEFAULTS,...JSON.parse(localStorage.nexusControllerLayout||"{}")}}catch{}
+function applyControllerLayout(){
+ const screen=$("#controllerScreen");if(!screen)return;
+ screen.dataset.layout=controllerLayout.mode==="mirrored"?"mirrored":"classic";
+ document.documentElement.style.setProperty("--controller-button-scale",String(Math.max(75,Math.min(125,controllerLayout.buttonScale))/100));
+ document.documentElement.style.setProperty("--controller-analog-scale",String(Math.max(75,Math.min(125,controllerLayout.analogScale))/100));
+ const bs=$("#controllerButtonScale"),as=$("#controllerAnalogScale");
+ if(bs)bs.value=String(controllerLayout.buttonScale);if(as)as.value=String(controllerLayout.analogScale);
+ $("#controllerButtonScaleValue").textContent=controllerLayout.buttonScale+"٪";
+ $("#controllerAnalogScaleValue").textContent=controllerLayout.analogScale+"٪";
+ document.querySelectorAll("[data-controller-layout]").forEach(b=>b.classList.toggle("active",b.dataset.controllerLayout===controllerLayout.mode));
+}
+function saveControllerLayout(){localStorage.nexusControllerLayout=JSON.stringify(controllerLayout);applyControllerLayout()}
+$("#openControllerLayout").onclick=()=>{applyControllerLayout();open($("#controllerLayoutTools"))};
+$("#closeControllerLayout").onclick=()=>close($("#controllerLayoutTools"));
+document.querySelectorAll("[data-controller-layout]").forEach(b=>b.addEventListener("click",()=>{controllerLayout.mode=b.dataset.controllerLayout;saveControllerLayout()}));
+$("#controllerButtonScale").addEventListener("input",e=>{controllerLayout.buttonScale=Number(e.target.value);saveControllerLayout()});
+$("#controllerAnalogScale").addEventListener("input",e=>{controllerLayout.analogScale=Number(e.target.value);saveControllerLayout()});
+$("#resetControllerLayout").onclick=()=>{controllerLayout={...CONTROLLER_LAYOUT_DEFAULTS};saveControllerLayout()};
+applyControllerLayout();
 function showController(code){
  document.querySelector(".topbar").classList.add("hidden");
  try{if(screen.orientation?.lock)screen.orientation.lock("landscape").catch(()=>{});}catch{}
