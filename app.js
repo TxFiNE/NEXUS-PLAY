@@ -125,8 +125,9 @@ async function connectRoomChannel(code,role){
     driveFrame.contentWindow?.postMessage({type:"NEXUS_DRIVE_CONTROLLER_INPUT",clientId:payload.clientId,state:payload.state},"*");
     sendRoomGame({kind:"drive-controller-input",clientId:payload.clientId,state:payload.state});
    }else{
-    futsalFrame.contentWindow?.postMessage({type:"NEXUS_NETWORK_PLAYER_INPUT",playerId,state:payload.state},"*");
-    sendRoomGame({kind:"input",playerId,state:payload.state});
+    const futsalState={...payload.state,moveZ:Number(payload.state.moveZ??payload.state.moveY)||0};
+    futsalFrame.contentWindow?.postMessage({type:"NEXUS_NETWORK_PLAYER_INPUT",playerId,state:futsalState},"*");
+    sendRoomGame({kind:"input",playerId,state:futsalState});
    }
   }
  });
@@ -156,7 +157,7 @@ async function connectRoomChannel(code,role){
    futsalFrame.contentWindow?.postMessage({type:"NEXUS_FORCE_SIDE",side:opposite,playerId:localFutsalPlayerId},"*");
   }
   if(payload.kind==="input"&&payload.playerId!==(localFutsalPlayerId||(role==="host"?"home_fwd":"away_fwd"))){
-   futsalFrame.contentWindow?.postMessage({type:"NEXUS_NETWORK_PLAYER_INPUT",playerId:payload.playerId,state:payload.state},"*");
+   futsalFrame.contentWindow?.postMessage({type:"NEXUS_NETWORK_PLAYER_INPUT",playerId:payload.playerId,state:{...payload.state,moveZ:Number(payload.state.moveZ??payload.state.moveY)||0}},"*");
   }
   if(payload.kind==="drive-controller-input"&&role!=="host")driveFrame.contentWindow?.postMessage({type:"NEXUS_DRIVE_CONTROLLER_INPUT",clientId:payload.clientId,state:payload.state},"*");
   if(payload.kind==="futsal-ready"&&role==="host"){
