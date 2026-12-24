@@ -90,6 +90,7 @@ function showController(code){
 }
 async function leaveController(){
  try{screen.orientation?.unlock?.()}catch{}
+ stopControllerSending();
  if(roomChannel&&roomRole==="controller")await removeRoomChannel();
  roomRole=null;controllerScreen.classList.add("hidden");
  document.querySelector(".topbar").classList.remove("hidden");$("main").classList.remove("hidden");
