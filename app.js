@@ -1,4 +1,4 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+let createClientFn=null;
 const $=s=>document.querySelector(s);
 const roomModal=$("#roomModal"),settingsModal=$("#settingsModal"),gameScreen=$("#gameScreen"),controllerScreen=$("#controllerScreen");
 let roomMode="create",roomCode="",player={name:localStorage.nexusName||"بازیکن"};
@@ -15,7 +15,7 @@ $("#saveSettings").onclick=()=>{localStorage.nexusName=$("#playerName").value.tr
 async function getSupabase(){
  const url=(localStorage.nexusSbUrl||"").trim(),key=(localStorage.nexusSbKey||"").trim();
  if(!url||!key)throw new Error("اول آدرس پروژه و کلید anon را در تنظیمات وارد کن.");
- if(!supabase)supabase=createClient(url,key,{auth:{persistSession:false},realtime:{params:{eventsPerSecond:15}}});
+ if(!supabase){if(!createClientFn){const sdk=await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");createClientFn=sdk.createClient;}supabase=createClientFn(url,key,{auth:{persistSession:false},realtime:{params:{eventsPerSecond:15}}});}
  return supabase;
 }
 async function removeRoomChannel(){
