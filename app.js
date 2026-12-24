@@ -1,26 +1,136 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 const $=s=>document.querySelector(s);
-const roomModal=$("#roomModal"),settingsModal=$("#settingsModal"),gameScreen=$("#gameScreen");
-let roomMode="create", roomCode="", player={name:localStorage.nexusName||"بازیکن"};
+const roomModal=$("#roomModal"),settingsModal=$("#settingsModal"),gameScreen=$("#gameScreen"),controllerScreen=$("#controllerScreen");
+let roomMode="create",roomCode="",player={name:localStorage.nexusName||"بازیکن"};
+let supabase=null,roomChannel=null,roomRole=null,remoteKeys={},running=false,keys={},playerX=300,playerY=310,ballX=550,ballY=310,scoreA=0,scoreB=0,shooting=false;
 $("#playerName").value=player.name;
-$("#sbUrl").value=localStorage.nexusSbUrl||""; $("#sbKey").value=localStorage.nexusSbKey||"";
-function open(m){m.classList.remove("hidden")} function close(m){m.classList.add("hidden")}
+$("#sbUrl").value=localStorage.nexusSbUrl||"";
+$("#sbKey").value=localStorage.nexusSbKey||"";
+function open(m){m.classList.remove("hidden")}
+function close(m){m.classList.add("hidden")}
+function setRoomStatus(t){$("#roomStatus").textContent=t}
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>{close(roomModal);close(settingsModal)});
 $("#settingsBtn").onclick=()=>open(settingsModal);
-$("#saveSettings").onclick=()=>{localStorage.nexusName=$("#playerName").value.trim()||"بازیکن";localStorage.nexusSbUrl=$("#sbUrl").value.trim();localStorage.nexusSbKey=$("#sbKey").value.trim();player.name=localStorage.nexusName;alert("تنظیمات ذخیره شد.");close(settingsModal)};
+$("#saveSettings").onclick=()=>{localStorage.nexusName=$("#playerName").value.trim()||"بازیکن";localStorage.nexusSbUrl=$("#sbUrl").value.trim().replace(/\/$/,"");localStorage.nexusSbKey=$("#sbKey").value.trim();player.name=localStorage.nexusName;supabase=null;alert("تنظیمات ذخیره شد.");close(settingsModal)};
+async function getSupabase(){
+ const url=(localStorage.nexusSbUrl||"").trim(),key=(localStorage.nexusSbKey||"").trim();
+ if(!url||!key)throw new Error("اول آدرس پروژه و کلید anon را در تنظیمات وارد کن.");
+ if(!supabase)supabase=createClient(url,key,{auth:{persistSession:false},realtime:{params:{eventsPerSecond:15}}});
+ return supabase;
+}
+async function removeRoomChannel(){
+ if(roomChannel&&supabase){try{await supabase.removeChannel(roomChannel)}catch{}}
+ roomChannel=null;remoteKeys={};
+}
+async function connectRoomChannel(code,role){
+ const client=await getSupabase();
+ await removeRoomChannel();
+ const channel=client.channel("nexus-room-"+code,{config:{broadcast:{self:false}}});
+ channel.on("broadcast",{event:"controller"},({payload})=>{
+  if(role!=="host"||!payload)return;
+  if(payload.kind==="hello"){$("#roomStatus").textContent="🎮 کنترلر گوشی متصل شد؛ آماده بازی!";return}
+  if(payload.kind==="key"&&["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(payload.key)){remoteKeys[payload.key]=!!payload.down}
+  if(payload.kind==="shoot")shooting=true;
+ });
+ channel.on("broadcast",{event:"host"},({payload})=>{
+  if(role==="controller"&&payload?.kind==="ready")$("#controllerStatus").textContent="متصل به میزبان · "+code;
+ });
+ await new Promise((resolve,reject)=>{
+  let settled=false;
+  const timer=setTimeout(()=>{if(!settled){settled=true;reject(new Error("زمان اتصال تمام شد؛ اینترنت یا تنظیمات Supabase را بررسی کن."))}},12000);
+  channel.subscribe(status=>{
+   if(status==="SUBSCRIBED"&&!settled){settled=true;clearTimeout(timer);roomChannel=channel;resolve()}
+   if((status==="CHANNEL_ERROR"||status==="TIMED_OUT"||status==="CLOSED")&&!settled){settled=true;clearTimeout(timer);reject(new Error("اتصال به کانال ناموفق بود: "+status))}
+  });
+ });
+ roomRole=role;
+ if(role==="controller"){
+  await channel.send({type:"broadcast",event:"controller",payload:{kind:"hello",name:player.name}});
+  showController(code);
+ }else{
+  await channel.send({type:"broadcast",event:"host",payload:{kind:"ready"}});
+ }
+}
 function makeRoomCode(){const a=new Uint32Array(1);crypto.getRandomValues(a);return String(a[0]%1000000).padStart(6,"0")}
-function showRoom(mode){roomMode=mode;$("#modalTitle").textContent=mode==="create"?"کد اتصال اتاق تو":"اتصال به اتاق دوستت";$("#roomCode").style.display=mode==="create"?"block":"none";$("#copyRoomCode").style.display=mode==="create"?"block":"none";$("#roomInput").style.display=mode==="join"?"block":"none";$("#roomInput").value="";roomCode=mode==="create"?makeRoomCode():"";$("#roomCode").textContent=roomCode;$("#roomStatus").textContent=mode==="create"?"این کد ۶ رقمی را برای دوستت بفرست. اتصال بین دستگاه‌ها پس از راه‌اندازی بک‌اند فعال می‌شود.":"کد ۶ رقمی را از میزبان بگیر و اینجا وارد کن.";open(roomModal)}
-$("#copyRoomCode").onclick=async()=>{if(!roomCode)return;try{await navigator.clipboard.writeText(roomCode);$("#roomStatus").textContent="کد ۶ رقمی کپی شد؛ برای دوستت بفرست."}catch{$("#roomStatus").textContent="کد را دستی یادداشت کن: "+roomCode}}
+async function showRoom(mode){
+ roomMode=mode;
+ $("#modalTitle").textContent=mode==="create"?"کد اتصال اتاق تو":"اتصال به اتاق دوستت";
+ $("#roomCode").style.display=mode==="create"?"block":"none";
+ $("#copyRoomCode").style.display=mode==="create"?"block":"none";
+ $("#roomInput").style.display=mode==="join"?"block":"none";
+ $("#roomInput").value="";
+ roomCode=mode==="create"?makeRoomCode():"";
+ $("#roomCode").textContent=roomCode;
+ setRoomStatus(mode==="create"?"در حال آماده‌سازی اتاق...":"کد ۶ رقمی را از میزبان بگیر و وارد کن.");
+ open(roomModal);
+ if(mode==="create"){
+  try{await connectRoomChannel(roomCode,"host");setRoomStatus("اتاق آنلاین آماده است! کد را برای دوستت بفرست؛ سپس بازی فوتبال را اجرا کن.")}
+  catch(e){setRoomStatus(e.message);if(!localStorage.nexusSbUrl||!localStorage.nexusSbKey)open(settingsModal)}
+ }
+}
 $("#createRoom").onclick=$("#createRoom2").onclick=()=>showRoom("create");
 $("#joinRoom").onclick=()=>showRoom("join");
-$("#confirmRoom").onclick=()=>{const code=roomMode==="create"?roomCode:$("#roomInput").value.trim();if(!/^\\d{6}$/.test(code)){$("#roomStatus").textContent="لطفاً یک کد دقیقاً ۶ رقمی وارد کن.";return}localStorage.nexusLastRoom=code;$("#roomStatus").textContent=roomMode==="create"?"اتاق آزمایشی با کد "+code+" آماده نمایش است؛ ارتباط واقعی دستگاه‌ها هنوز به بک‌اند نیاز دارد.":"کد "+code+" ثبت شد؛ برای پیوستن واقعی میزبان باید بک‌اند اتاق فعال باشد."};
+$("#copyRoomCode").onclick=async()=>{if(!roomCode)return;try{await navigator.clipboard.writeText(roomCode);setRoomStatus("کد ۶ رقمی کپی شد؛ برای دوستت بفرست.")}catch{setRoomStatus("کد را دستی یادداشت کن: "+roomCode)}};
+$("#confirmRoom").onclick=async()=>{
+ const code=$("#roomInput").value.trim();
+ if(roomMode!=="join")return;
+ if(!/^\d{6}$/.test(code)){setRoomStatus("لطفاً یک کد دقیقاً ۶ رقمی وارد کن.");return}
+ setRoomStatus("در حال اتصال به اتاق...");
+ try{await connectRoomChannel(code,"controller");close(roomModal)}
+ catch(e){setRoomStatus(e.message)}
+};
+function showController(code){
+ document.querySelector(".topbar").classList.add("hidden");
+ $("main").classList.add("hidden");
+ controllerScreen.classList.remove("hidden");
+ $("#controllerStatus").textContent="متصل · اتاق "+code;
+}
+async function leaveController(){
+ if(roomChannel&&roomRole==="controller")await removeRoomChannel();
+ roomRole=null;controllerScreen.classList.add("hidden");
+ document.querySelector(".topbar").classList.remove("hidden");$("main").classList.remove("hidden");
+}
+$("#leaveController").onclick=leaveController;
+async function sendControl(payload){
+ if(roomChannel&&roomRole==="controller"){
+  try{await roomChannel.send({type:"broadcast",event:"controller",payload})}catch{}
+ }
+}
+document.querySelectorAll("[data-pad]").forEach(btn=>{
+ const key={up:"ArrowUp",down:"ArrowDown",left:"ArrowLeft",right:"ArrowRight"}[btn.dataset.pad];
+ btn.addEventListener("pointerdown",e=>{e.preventDefault();btn.setPointerCapture?.(e.pointerId);sendControl({kind:"key",key,down:true})});
+ const release=e=>{e.preventDefault();sendControl({kind:"key",key,down:false})};
+ ["pointerup","pointercancel","lostpointercapture"].forEach(ev=>btn.addEventListener(ev,release));
+});
+$("#controllerShoot").onpointerdown=e=>{e.preventDefault();sendControl({kind:"shoot"})};
 $("#quickPlay").onclick=$("#footballPlay").onclick=()=>startGame();
 function startGame(){close(roomModal);gameScreen.classList.remove("hidden");initGame()}
 $("#exitGame").onclick=()=>{gameScreen.classList.add("hidden");running=false};
-const canvas=$("#pitch"),ctx=canvas.getContext("2d");let running=false,keys={},playerX=300,playerY=310,ballX=550,ballY=310,scoreA=0,scoreB=0,shooting=false;
-function initGame(){running=true;playerX=300;playerY=310;ballX=550;ballY=310;scoreA=scoreB=0;draw();requestAnimationFrame(loop)}
-function draw(){ctx.clearRect(0,0,1100,620);ctx.fillStyle="#147b45";ctx.fillRect(0,0,1100,620);for(let i=0;i<11;i++){ctx.fillStyle=i%2?"#16834b":"#137641";ctx.fillRect(i*100,0,100,620)}ctx.strokeStyle="#c8f5d6";ctx.lineWidth=4;ctx.strokeRect(35,30,1030,560);ctx.beginPath();ctx.moveTo(550,30);ctx.lineTo(550,590);ctx.stroke();ctx.beginPath();ctx.arc(550,310,90,0,Math.PI*2);ctx.stroke();ctx.strokeRect(35,190,145,240);ctx.strokeRect(920,190,145,240);ctx.fillStyle="#eaf5ed";ctx.font="bold 34px sans-serif";ctx.fillText(scoreA+"  -  "+scoreB,510,75);ctx.fillStyle="#e94e54";ctx.beginPath();ctx.arc(playerX,playerY,22,0,Math.PI*2);ctx.fill();ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(ballX,ballY,12,0,Math.PI*2);ctx.fill();ctx.fillStyle="#1b5fae";ctx.beginPath();ctx.arc(790,300,22,0,Math.PI*2);ctx.fill();ctx.fillStyle="#fff";ctx.font="16px sans-serif";ctx.fillText("YOU",playerX-18,playerY-32)}
-function loop(){if(!running)return;let s=3.4;if(keys.ArrowUp||keys.w)playerY-=s;if(keys.ArrowDown||keys.s)playerY+=s;if(keys.ArrowLeft||keys.a)playerX-=s;if(keys.ArrowRight||keys.d)playerX+=s;playerX=Math.max(60,Math.min(1040,playerX));playerY=Math.max(55,Math.min(565,playerY));if(Math.hypot(playerX-ballX,playerY-ballY)<38){ballX+=(ballX-playerX)*.08;ballY+=(ballY-playerY)*.08}if(shooting){ballX=Math.min(1060,ballX+9);shooting=false;if(ballX>1035){scoreA++;ballX=550;ballY=310;$("#score").textContent=scoreA+" — "+scoreB}}draw();requestAnimationFrame(loop)}
+const canvas=$("#pitch"),ctx=canvas.getContext("2d");
+function initGame(){running=true;playerX=300;playerY=310;ballX=550;ballY=310;scoreA=scoreB=0;$("#score").textContent="۰ — ۰";draw();requestAnimationFrame(loop)}
+function draw(){
+ ctx.clearRect(0,0,1100,620);ctx.fillStyle="#147b45";ctx.fillRect(0,0,1100,620);
+ for(let i=0;i<11;i++){ctx.fillStyle=i%2?"#16834b":"#137641";ctx.fillRect(i*100,0,100,620)}
+ ctx.strokeStyle="#c8f5d6";ctx.lineWidth=4;ctx.strokeRect(35,30,1030,560);ctx.beginPath();ctx.moveTo(550,30);ctx.lineTo(550,590);ctx.stroke();ctx.beginPath();ctx.arc(550,310,90,0,Math.PI*2);ctx.stroke();ctx.strokeRect(35,190,145,240);ctx.strokeRect(920,190,145,240);
+ ctx.fillStyle="#eaf5ed";ctx.font="bold 34px sans-serif";ctx.fillText(scoreA+"  -  "+scoreB,510,75);
+ ctx.fillStyle="#e94e54";ctx.beginPath();ctx.arc(playerX,playerY,22,0,Math.PI*2);ctx.fill();ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(ballX,ballY,12,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="#1b5fae";ctx.beginPath();ctx.arc(790,300,22,0,Math.PI*2);ctx.fill();ctx.fillStyle="#fff";ctx.font="16px sans-serif";ctx.fillText("YOU",playerX-18,playerY-32);
+}
+function loop(){
+ if(!running)return;
+ const up=keys.ArrowUp||keys.w||remoteKeys.ArrowUp,down=keys.ArrowDown||keys.s||remoteKeys.ArrowDown,left=keys.ArrowLeft||keys.a||remoteKeys.ArrowLeft,right=keys.ArrowRight||keys.d||remoteKeys.ArrowRight;
+ const s=3.4;if(up)playerY-=s;if(down)playerY+=s;if(left)playerX-=s;if(right)playerX+=s;
+ playerX=Math.max(60,Math.min(1040,playerX));playerY=Math.max(55,Math.min(565,playerY));
+ if(Math.hypot(playerX-ballX,playerY-ballY)<38){ballX+=(ballX-playerX)*.08;ballY+=(ballY-playerY)*.08}
+ if(shooting){ballX=Math.min(1060,ballX+9);shooting=false;if(ballX>1035){scoreA++;ballX=550;ballY=310;$("#score").textContent=scoreA+" — "+scoreB}}
+ draw();requestAnimationFrame(loop);
+}
 window.addEventListener("keydown",e=>{keys[e.key]=true;if(e.code==="Space"){shooting=true;e.preventDefault()}});
 window.addEventListener("keyup",e=>keys[e.key]=false);
-document.querySelectorAll("[data-move]").forEach(b=>{const k={up:"ArrowUp",down:"ArrowDown",left:"ArrowLeft",right:"ArrowRight"}[b.dataset.move];b.onpointerdown=e=>{e.preventDefault();keys[k]=true};["pointerup","pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
+document.querySelectorAll("[data-move]").forEach(b=>{
+ const k={up:"ArrowUp",down:"ArrowDown",left:"ArrowLeft",right:"ArrowRight"}[b.dataset.move];
+ b.onpointerdown=e=>{e.preventDefault();keys[k]=true};
+ ["pointerup","pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false));
+});
 $("#shootBtn").onpointerdown=()=>shooting=true;
+window.addEventListener("beforeunload",()=>{if(roomChannel&&supabase)supabase.removeChannel(roomChannel)});
