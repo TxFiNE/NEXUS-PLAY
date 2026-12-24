@@ -110,7 +110,7 @@ function bindAnalog(rootId){const root=$(rootId);if(!root)return;const thumb=roo
  root.addEventListener("pointermove",e=>{e.preventDefault();move(e)});
  ["pointerup","pointercancel","lostpointercapture"].forEach(ev=>root.addEventListener(ev,release));
 }
-function bindAction(id,field){const b=$(id);if(!b)return;b.addEventListener("pointerdown",e=>{e.preventDefault();controllerState[field]=true;beginControllerSending();sendControl({kind:"input",state:{...controllerState}})});const up=e=>{e.preventDefault();controllerState[field]=false;sendControl({kind:"input",state:{...controllerState}})};["pointerup","pointercancel","lostpointercapture"].forEach(ev=>b.addEventListener(ev,up));}
+function bindAction(id,field){const b=$(id);if(!b)return;b.addEventListener("pointerdown",e=>{e.preventDefault();controllerState[field]=true;if(id.startsWith("#game")||id==="#shootBtn"){if(field==="shoot")shooting=true;if(field==="pass")passing=true;}beginControllerSending();sendControl({kind:"input",state:{...controllerState}})});const up=e=>{e.preventDefault();controllerState[field]=false;sendControl({kind:"input",state:{...controllerState}})};["pointerup","pointercancel","lostpointercapture"].forEach(ev=>b.addEventListener(ev,up));}
 bindAnalog("#phoneAnalog");bindAnalog("#gameAnalog");
 bindAction("#controllerShoot","shoot");bindAction("#controllerPass","pass");bindAction("#controllerSprint","sprint");bindAction("#controllerSwitch","switchPlayer");
 bindAction("#shootBtn","shoot");bindAction("#gamePass","pass");bindAction("#gameSprint","sprint");
@@ -133,7 +133,7 @@ function loop(){
  const s=3.4;if(up)playerY-=s;if(down)playerY+=s;if(left)playerX-=s;if(right)playerX+=s;
  playerX=Math.max(60,Math.min(1040,playerX));playerY=Math.max(55,Math.min(565,playerY));
  if(Math.hypot(playerX-ballX,playerY-ballY)<38){ballX+=(ballX-playerX)*.08;ballY+=(ballY-playerY)*.08}
- if(shooting){ballX=Math.min(1060,ballX+9);shooting=false;if(ballX>1035){scoreA++;ballX=550;ballY=310;$("#score").textContent=scoreA+" — "+scoreB}}\n if(passing){ballX=Math.min(1060,ballX+4);passing=false;}
+ if(remoteInput.shoot){shooting=true;remoteInput.shoot=false;}if(controllerState.shoot&&roomRole!=="controller"){shooting=true;controllerState.shoot=false;}if(shooting){ballX=Math.min(1060,ballX+9);shooting=false;if(ballX>1035){scoreA++;ballX=550;ballY=310;$("#score").textContent=scoreA+" — "+scoreB}}\n if(remoteInput.pass){passing=true;remoteInput.pass=false;}if(controllerState.pass&&roomRole!=="controller"){passing=true;controllerState.pass=false;}if(passing){ballX=Math.min(1060,ballX+4);passing=false;}
  draw();requestAnimationFrame(loop);
 }
 window.addEventListener("keydown",e=>{keys[e.key]=true;if(e.code==="Space"){shooting=true;e.preventDefault()}});
