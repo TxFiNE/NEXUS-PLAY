@@ -134,12 +134,9 @@ async function connectRoomChannel(code,role){
   }
   if(payload.kind==="side-select"&&payload.clientId&&["home","away"].includes(payload.side)&&roomGame==="futsal"){
    const selectedId=payload.side+"_fwd";
-   const hostSide=(localFutsalPlayerId||"home_fwd").startsWith("away_")?"away":"home";
-   if(hostSide===payload.side){
-    const hostSideOpposite=payload.side==="home"?"away":"home";
-    localFutsalPlayerId=hostSideOpposite+"_fwd";
-    futsalFrame.contentWindow?.postMessage({type:"NEXUS_FORCE_SIDE",side:hostSideOpposite,playerId:localFutsalPlayerId},"*");
-   }
+   const hostSideOpposite=payload.side==="home"?"away":"home";
+   localFutsalPlayerId=hostSideOpposite+"_fwd";
+   futsalFrame.contentWindow?.postMessage({type:"NEXUS_PHONE_SIDE_SELECTED",side:payload.side,hostPlayerId:localFutsalPlayerId,mode:"quick"},"*");
    controllerAssignments.set(payload.clientId,selectedId);
    channel.send({type:"broadcast",event:"host",payload:{kind:"controller-assign",clientId:payload.clientId,playerId:selectedId,game:"futsal"}}).catch(()=>{});
    sendRoomGame({kind:"side-selected",playerId:selectedId,side:payload.side,mode:"quick",role:"host"});
