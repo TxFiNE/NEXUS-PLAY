@@ -314,7 +314,7 @@ $("#toggleControllerPosition").onclick=()=>{controllerPositionEditing=!controlle
 document.querySelectorAll("[data-controller-layout]").forEach(b=>b.addEventListener("click",()=>{controllerLayout.mode=b.dataset.controllerLayout;if(controllerLayout.mode==="mirrored"){controllerLayout.analogX=87;controllerLayout.buttonsX=12}else{controllerLayout.analogX=12;controllerLayout.buttonsX=87}saveControllerLayout()}));
 $("#controllerButtonScale").addEventListener("input",e=>{controllerLayout.buttonScale=Number(e.target.value);saveControllerLayout()});
 $("#controllerAnalogScale").addEventListener("input",e=>{controllerLayout.analogScale=Number(e.target.value);saveControllerLayout()});
-$("#resetControllerLayout").onclick=()=>{CONTROLLER_LAYOUT_PROFILES[controllerLayoutGame]={...CONTROLLER_LAYOUT_DEFAULTS,...(controllerLayoutGame==="drive"?{analogX:5,analogY:48,buttonsX:73,buttonsY:40}:{})};controllerPositionEditing=false;saveControllerLayout()};
+$("#resetControllerLayout").onclick=()=>{CONTROLLER_LAYOUT_PROFILES[controllerLayoutGame]={...CONTROLLER_LAYOUT_DEFAULTS,...(controllerLayoutGame==="drive"?{analogX:12,analogY:48,buttonsX:87,buttonsY:42}:{})};controllerPositionEditing=false;saveControllerLayout()};
 $("#openControllerSide").onclick=()=>{if(roomGame!=="futsal"){alert("انتخاب تیم فقط برای بازی فوتبال فعال است.");return}open($("#controllerSideTools"))};
 $("#closeControllerSide").onclick=()=>close($("#controllerSideTools"));
 document.querySelectorAll("[data-controller-side]").forEach(b=>b.addEventListener("click",()=>{sendControl({kind:"side-select",side:b.dataset.controllerSide});close($("#controllerSideTools"));$("#controllerStatus").textContent="درخواست انتخاب تیم ارسال شد..."}));
