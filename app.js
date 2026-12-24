@@ -1,11 +1,13 @@
+const DEFAULT_SUPABASE_URL="https://qqchdzgjafkthwpotypl.supabase.co";
+const DEFAULT_SUPABASE_KEY="sb_publishable_xy4yy2icKGPTLXbtbnpcTg_ixcwCUwm";
 let createClientFn=null;
 const $=s=>document.querySelector(s);
 const roomModal=$("#roomModal"),settingsModal=$("#settingsModal"),gameScreen=$("#gameScreen"),controllerScreen=$("#controllerScreen");
 let roomMode="create",roomCode="",player={name:localStorage.nexusName||"بازیکن"};
 let supabase=null,roomChannel=null,roomRole=null,remoteKeys={},running=false,keys={},playerX=300,playerY=310,ballX=550,ballY=310,scoreA=0,scoreB=0,shooting=false;
 $("#playerName").value=player.name;
-$("#sbUrl").value=localStorage.nexusSbUrl||"";
-$("#sbKey").value=localStorage.nexusSbKey||"";
+$("#sbUrl").value=localStorage.nexusSbUrl||DEFAULT_SUPABASE_URL;
+$("#sbKey").value=localStorage.nexusSbKey||DEFAULT_SUPABASE_KEY;
 function open(m){m.classList.remove("hidden")}
 function close(m){m.classList.add("hidden")}
 function setRoomStatus(t){$("#roomStatus").textContent=t}
@@ -13,8 +15,8 @@ document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>{close(roomMo
 $("#settingsBtn").onclick=()=>open(settingsModal);
 $("#saveSettings").onclick=()=>{localStorage.nexusName=$("#playerName").value.trim()||"بازیکن";localStorage.nexusSbUrl=$("#sbUrl").value.trim().replace(/\/$/,"");localStorage.nexusSbKey=$("#sbKey").value.trim();player.name=localStorage.nexusName;supabase=null;alert("تنظیمات ذخیره شد.");close(settingsModal)};
 async function getSupabase(){
- const url=(localStorage.nexusSbUrl||"").trim(),key=(localStorage.nexusSbKey||"").trim();
- if(!url||!key)throw new Error("اول آدرس پروژه و کلید anon را در تنظیمات وارد کن.");
+ const url=(localStorage.nexusSbUrl||DEFAULT_SUPABASE_URL).trim(),key=(localStorage.nexusSbKey||DEFAULT_SUPABASE_KEY).trim();
+ if(!url||!key)throw new Error("تنظیمات اتصال Supabase کامل نیست.");
  if(!supabase){if(!createClientFn){const sdk=await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");createClientFn=sdk.createClient;}supabase=createClientFn(url,key,{auth:{persistSession:false},realtime:{params:{eventsPerSecond:15}}});}
  return supabase;
 }
@@ -65,7 +67,7 @@ async function showRoom(mode){
  open(roomModal);
  if(mode==="create"){
   try{await connectRoomChannel(roomCode,"host");setRoomStatus("اتاق آنلاین آماده است! کد را برای دوستت بفرست؛ سپس بازی فوتبال را اجرا کن.")}
-  catch(e){setRoomStatus(e.message);if(!localStorage.nexusSbUrl||!localStorage.nexusSbKey)open(settingsModal)}
+  catch(e){setRoomStatus(e.message)}
  }
 }
 $("#createRoom").onclick=$("#createRoom2").onclick=()=>showRoom("create");
