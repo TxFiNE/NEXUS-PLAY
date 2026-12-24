@@ -5,7 +5,7 @@ const $=s=>document.querySelector(s);
 const roomModal=$("#roomModal"),settingsModal=$("#settingsModal"),gameScreen=$("#gameScreen"),controllerScreen=$("#controllerScreen"),deviceWelcomeModal=$("#deviceWelcomeModal");
 const DEVICE_TYPES=["mobile","desktop","tv"];
 function currentDevice(){return document.body.dataset.device||localStorage.nexusDeviceType||"desktop"}
-function updateDeviceActions(){const mobile=currentDevice()==="mobile";["quickPlay","footballPlay","drivePlay","createRoom","createRoom2"].forEach(id=>{const el=$("#"+id);if(el)el.disabled=mobile});if($("#quickPlay"))$("#quickPlay").title=mobile?"برای اجرای بازی از تلویزیون یا کامپیوتر استفاده کن":"";}
+function updateDeviceActions(){const mobile=currentDevice()==="mobile";["quickPlay","footballPlay","drivePlay","createRoom","createRoom2"].forEach(id=>{const el=$("#"+id);if(el){el.disabled=mobile;el.style.display=mobile?"none":""}});if($("#quickPlay"))$("#quickPlay").title=mobile?"این دستگاه فقط دسته بازی است":"";if($("#roomGameLabel"))$("#roomGameLabel").style.display=mobile?"none":"";}
 function detectDeviceType(){return matchMedia("(max-width: 720px)").matches?"mobile":"desktop"}
 function applyDeviceType(type,save=true){if(!DEVICE_TYPES.includes(type))type=detectDeviceType();document.body.dataset.device=type;localStorage.nexusDeviceType=type;if($("#deviceTypeSelect"))$("#deviceTypeSelect").value=type;if($("#roomDeviceSelect"))$("#roomDeviceSelect").value=type;if(save)localStorage.nexusDeviceChosen="1";updateDeviceActions()}
 applyDeviceType(localStorage.nexusDeviceType||detectDeviceType(),false);
