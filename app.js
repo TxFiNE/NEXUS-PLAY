@@ -131,8 +131,9 @@ function draw(){
 }
 function loop(){
  if(!running)return;
- const up=keys.ArrowUp||keys.w||remoteKeys.ArrowUp,down=keys.ArrowDown||keys.s||remoteKeys.ArrowDown,left=keys.ArrowLeft||keys.a||remoteKeys.ArrowLeft,right=keys.ArrowRight||keys.d||remoteKeys.ArrowRight;
- const s=3.4;if(up)playerY-=s;if(down)playerY+=s;if(left)playerX-=s;if(right)playerX+=s;
+ const kx=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0),ky=(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0);
+ const mx=remoteInput.moveX||controllerState.moveX||kx,my=remoteInput.moveY||controllerState.moveY||ky;
+ const sprint=keys.Shift||remoteInput.sprint||controllerState.sprint;const s=sprint?5.1:3.4;playerX+=mx*s;playerY+=my*s;
  playerX=Math.max(60,Math.min(1040,playerX));playerY=Math.max(55,Math.min(565,playerY));
  if(Math.hypot(playerX-ballX,playerY-ballY)<38){ballX+=(ballX-playerX)*.08;ballY+=(ballY-playerY)*.08}
  if(remoteInput.shoot){shooting=true;remoteInput.shoot=false;}if(controllerState.shoot&&roomRole!=="controller"){shooting=true;controllerState.shoot=false;}if(shooting){ballX=Math.min(1060,ballX+9);shooting=false;if(ballX>1035){scoreA++;ballX=550;ballY=310;$("#score").textContent=scoreA+" — "+scoreB}}
@@ -141,10 +142,4 @@ function loop(){
 }
 window.addEventListener("keydown",e=>{keys[e.key]=true;if(e.code==="Space"){shooting=true;e.preventDefault()}});
 window.addEventListener("keyup",e=>keys[e.key]=false);
-document.querySelectorAll("[data-move]").forEach(b=>{
- const k={up:"ArrowUp",down:"ArrowDown",left:"ArrowLeft",right:"ArrowRight"}[b.dataset.move];
- b.onpointerdown=e=>{e.preventDefault();keys[k]=true};
- ["pointerup","pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false));
-});
-$("#shootBtn").onpointerdown=()=>shooting=true;
 window.addEventListener("beforeunload",()=>{if(roomChannel&&supabase)supabase.removeChannel(roomChannel)});
