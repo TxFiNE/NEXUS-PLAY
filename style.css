@@ -21,3 +21,13 @@
 
 /* Embedded 3D NEXUS FUTSAL */
 .futsal-overlay{position:fixed;inset:0;z-index:40;background:#050912;display:flex;flex-direction:column}.futsal-top{height:54px;min-height:54px;padding:7px 14px;display:flex;align-items:center;gap:16px;background:#090f1b;border-bottom:1px solid #263a56;color:#eaf3ff}.futsal-top strong{font-size:13px;letter-spacing:1.5px}.futsal-top strong small{color:#65a7ff;font-size:9px;margin-right:8px}.futsal-top span{margin-right:auto;color:#8da3c1;font-size:11px}.futsal-top button{background:#17263d;color:#eaf3ff;border:1px solid #3a5273;border-radius:9px;padding:9px 13px;font:700 12px Vazirmatn;cursor:pointer}.futsal-overlay iframe{border:0;width:100%;height:calc(100% - 54px);background:#050912;flex:1;min-height:0}@media(max-width:600px){.futsal-top{height:48px;min-height:48px;padding:5px 8px;gap:8px}.futsal-top strong{font-size:10px}.futsal-top strong small{display:none}.futsal-top span{font-size:9px}.futsal-top button{font-size:10px;padding:7px 9px}}
+
+/* REAL DRIVE library card and responsive two-game launcher */
+.drive-art{background:radial-gradient(ellipse at 70% 20%,#b51c36aa,transparent 42%),linear-gradient(145deg,#191522,#080b14 70%)}
+.drive-road{position:absolute;inset:30px 12% -40px;transform:perspective(220px) rotateX(48deg);border:2px solid #6f7a8b55;background:repeating-linear-gradient(90deg,transparent 0 48%,#f2f4f822 49% 50%,transparent 51% 100%),linear-gradient(180deg,#313743,#141923);box-shadow:0 0 50px #e3294822}
+.drive-road span{position:absolute;top:15px;left:45%;font-size:42px;transform:rotate(-8deg);filter:drop-shadow(0 10px 12px #000)}
+.games{grid-template-columns:repeat(2,minmax(0,1fr))}
+#roomGameLabel{display:block;color:#9cacc4;font-size:11px;margin:12px 0}
+#roomGameSelect{display:block;width:100%;margin-top:7px;background:#0a1220;color:#eaf3ff;border:1px solid #2a3a53;border-radius:9px;padding:11px;font:13px Vazirmatn}
+@media(min-width:1050px){.games{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){.games{grid-template-columns:1fr}}
