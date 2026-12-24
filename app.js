@@ -28,10 +28,11 @@ let futsalReadyLocal=false,remoteFutsalReady=false,futsalStartAnnounced=false,fu
 function syncRemoteInputToGame(){if(!futsalFrame?.contentWindow||futsalFrame.src==="about:blank")return;futsalFrame.contentWindow.postMessage({type:"NEXUS_INPUT",moveX:remoteInput.moveX,moveZ:remoteInput.moveY,shoot:remoteInput.shoot,pass:remoteInput.pass,sprint:remoteInput.sprint,switchPlayer:remoteInput.switchPlayer},"*");}
 function sendRoomGame(payload){if(roomChannel&&(roomRole==="host"||roomRole==="guest"))roomChannel.send({type:"broadcast",event:"game",payload}).catch(()=>{});}
 function openFutsal(broadcast=true){
+ if(currentDevice()==="mobile"){alert("این دستگاه فقط برای کنترل بازی است؛ بازی را روی تلویزیون یا کامپیوتر اجرا کن.");return}
  if(roomRole==="host"){roomGame="futsal";$("#roomGameSelect").value="futsal";}
  close(roomModal);driveOverlay.classList.add("hidden");futsalOverlay.classList.remove("hidden");
  if(broadcast&&roomRole==="host")roomChannel?.send({type:"broadcast",event:"host",payload:{kind:"start",game:"futsal"}}).catch(()=>{});
- if(futsalFrame.src==="about:blank"){futsalStatus.textContent="در حال بارگذاری بازی سه‌بعدی...";futsalFrame.src=FUTSAL_URL;}
+ if(futsalFrame.src==="about:blank"){futsalStatus.textContent="در حال بارگذاری بازی سه‌بعدی...";futsalFrame.onload=()=>futsalFrame.contentWindow?.postMessage({type:"NEXUS_SET_DISPLAY_ONLY",value:true},"*");futsalFrame.src=FUTSAL_URL;}
  else if(roomRole==="host"||roomRole==="guest")announceFutsalReady();
 }
 function scheduleFutsalNetworkStart(){
@@ -59,10 +60,11 @@ function announceFutsalReady(){
 function closeFutsal(){futsalFrame.contentWindow?.postMessage({type:"NEXUS_CLEAR_INPUT"},"*");futsalFrame.contentWindow?.postMessage({type:"NEXUS_CLEAR_NETWORK_INPUT"},"*");futsalFrame.src="about:blank";futsalOverlay.classList.add("hidden");futsalStatus.textContent="بازی بسته شد";futsalReadyLocal=false;networkMatchStarted=false;if(futsalStartTimer)clearTimeout(futsalStartTimer);}
 $("#closeFutsal").onclick=closeFutsal;
 function openDrive(broadcast=true){
+ if(currentDevice()==="mobile"){alert("این دستگاه فقط برای کنترل بازی است؛ بازی را روی تلویزیون یا کامپیوتر اجرا کن.");return}
  if(roomRole==="host"){roomGame="drive";$("#roomGameSelect").value="drive";}
  close(roomModal);futsalOverlay.classList.add("hidden");driveOverlay.classList.remove("hidden");
  if(broadcast&&roomRole==="host")roomChannel?.send({type:"broadcast",event:"host",payload:{kind:"start",game:"drive"}}).catch(()=>{});
- if(driveFrame.src==="about:blank"){driveStatus.textContent="در حال بارگذاری REAL DRIVE...";driveFrame.src=DRIVE_URL;}
+ if(driveFrame.src==="about:blank"){driveStatus.textContent="در حال بارگذاری REAL DRIVE...";driveFrame.onload=()=>driveFrame.contentWindow?.postMessage({type:"NEXUS_SET_DISPLAY_ONLY",value:true},"*");driveFrame.src=DRIVE_URL;}
 }
 function closeDrive(){driveFrame.contentWindow?.postMessage({type:"NEXUS_CLEAR_REMOTE_DRIVERS"},"*");driveFrame.src="about:blank";driveOverlay.classList.add("hidden");driveStatus.textContent="بازی بسته شد";remoteDrivers=[];}
 $("#closeDrive").onclick=closeDrive;
