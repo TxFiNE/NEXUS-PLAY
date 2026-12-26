@@ -209,3 +209,69 @@ body[data-device="tv"] button:focus-visible,body[data-device="tv"] a:focus-visib
  .hero-console,.orb,.floating-tag,.ball{animation:none!important}
  .game-card,.primary,.secondary,.play-btn{transition:none!important}
 }
+
+
+/* REAL DRIVE controller: automotive wheel + pedal layout */
+#controllerScreen[data-layout-game="drive"]{
+ background:
+  radial-gradient(ellipse at 16% 85%,rgba(24,118,180,.2),transparent 36%),
+  radial-gradient(ellipse at 84% 78%,rgba(255,73,54,.15),transparent 34%),
+  linear-gradient(145deg,#07101d,#0b1728 52%,#090e19);
+}
+#controllerScreen[data-layout-game="drive"] .controller-body{width:100%;max-width:1100px}
+#controllerScreen[data-layout-game="drive"] .controller-layout{
+ width:100%;max-width:1120px;min-height:clamp(190px,42vh,330px);
+ margin:clamp(8px,2vh,22px) auto 0;padding:0 clamp(12px,4vw,48px);
+ gap:clamp(22px,8vw,110px);align-items:center;
+}
+#controllerScreen[data-layout-game="drive"] .analog{
+ width:clamp(145px,27vw,220px);height:clamp(145px,27vw,220px);
+ filter:drop-shadow(0 12px 25px #0009);
+}
+#controllerScreen[data-layout-game="drive"] .analog-ring{
+ border:8px solid #263a50;
+ background:radial-gradient(circle,#1d2b3d 0 35%,#0a1422 36% 67%,#263a50 68% 73%,#101b2a 74%);
+ box-shadow:inset 0 0 0 2px #6b8ba8,0 0 0 2px #5a7898,0 0 28px #279bdb30;
+}
+#controllerScreen[data-layout-game="drive"] .analog-ring:before{
+ content:"STEER";position:absolute;top:12%;font:800 10px sans-serif;letter-spacing:3px;color:#8daac7;
+}
+#controllerScreen[data-layout-game="drive"] .analog-thumb{
+ width:39%;height:39%;background:linear-gradient(145deg,#d9e7f4,#536d87);
+ border:3px solid #edf6ff;box-shadow:0 5px 16px #000b,0 0 18px #65baff66;
+}
+#controllerScreen[data-layout-game="drive"] .action-pad{
+ grid-template-columns:repeat(2,minmax(82px,clamp(82px,12vw,124px)));
+ gap:clamp(10px,2vw,20px);align-items:center;
+}
+#controllerScreen[data-layout-game="drive"] .action-pad button{
+ width:100%;height:clamp(62px,13vh,92px);border-radius:20px;
+ font-size:clamp(11px,1.5vw,14px);font-weight:900;letter-spacing:1px;
+ box-shadow:inset 0 1px 0 #ffffff35,0 8px 18px #0007;
+}
+#controllerScreen[data-layout-game="drive"] #controllerSprint{
+ background:linear-gradient(145deg,#27b879,#08734e);border:1px solid #65ffc0;color:#fff;
+}
+#controllerScreen[data-layout-game="drive"] #controllerPass{
+ background:linear-gradient(145deg,#347fc0,#17416d);border:1px solid #7fc4ff;color:#fff;
+}
+#controllerScreen[data-layout-game="drive"] #controllerShoot{
+ background:linear-gradient(145deg,#e84e55,#8c202e);border:1px solid #ff9a9f;color:#fff;
+}
+#controllerScreen[data-layout-game="drive"] #controllerSwitch{
+ background:linear-gradient(145deg,#35445a,#1a2638);border:1px solid #8096b1;color:#eaf4ff;
+}
+#controllerScreen[data-layout-game="drive"] .action-pad button:active{
+ filter:brightness(1.3);transform:translateY(2px) scale(.97);
+}
+#controllerScreen[data-layout-game="drive"] .rotate-hint{color:#8fb8df}
+@media (orientation:landscape) and (max-height:520px){
+ #controllerScreen[data-layout-game="drive"] .controller-layout{min-height:0;margin:4px auto 0}
+ #controllerScreen[data-layout-game="drive"] .analog{width:min(34vh,180px);height:min(34vh,180px)}
+ #controllerScreen[data-layout-game="drive"] .action-pad{grid-template-columns:repeat(2,minmax(76px,100px));gap:8px}
+ #controllerScreen[data-layout-game="drive"] .action-pad button{height:clamp(48px,12vh,66px);border-radius:15px}
+}
+@media (orientation:portrait) and (max-width:900px){
+ #controllerScreen[data-layout-game="drive"] .controller-body{display:none}
+ #controllerScreen[data-layout-game="drive"] .rotate-hint{display:block}
+}
