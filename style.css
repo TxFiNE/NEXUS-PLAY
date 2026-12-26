@@ -407,3 +407,67 @@ body[data-device="tv"] button:focus-visible,body[data-device="tv"] a:focus-visib
  clip-path:polygon(0 0,100% 0,100% 35%,65% 35%,65% 100%,35% 100%,35% 35%,0 35%);
  opacity:.9;
 }
+
+
+/* NEXUS NEXT-GEN CONSOLE UI — cinematic blue glass dashboard */
+:root{--bg:#05070d;--panel:#0b1220;--line:#25344b;--blue:#2788ff;--cyan:#78d5ff;--text:#f4f8ff;--muted:#91a1b9}
+html{scroll-behavior:smooth;scroll-padding-top:100px}
+body{background:#05070d;overflow-x:hidden}
+.ambient{z-index:-1;background:radial-gradient(ellipse at 74% 8%,#1455a044,transparent 36%),radial-gradient(ellipse at 8% 52%,#143a6a2c,transparent 32%),linear-gradient(180deg,#070d19 0%,#05070d 58%,#080d17 100%)}
+.topbar{height:86px;padding-inline:clamp(22px,6vw,100px);background:#070b14c9;border-bottom:1px solid #8fcaff1c;box-shadow:0 12px 45px #0005}
+.brand{font-size:17px;letter-spacing:3px}.brand-mark{border-radius:50%;background:linear-gradient(145deg,#193c69,#071322);border-color:#5caeff88;box-shadow:0 0 30px #218cff45,inset 0 0 15px #8bd5ff22}
+nav{padding:9px 13px;border:1px solid #ffffff13;border-radius:999px;background:#ffffff08;gap:8px}
+nav a{padding:9px 17px;border-radius:999px;font-size:12px;transition:.2s}
+nav a.active,nav a:hover{color:#fff;background:#2c80e833;box-shadow:inset 0 0 0 1px #6cb8ff44}
+.icon-btn,.profile{border-radius:999px;background:#111c2c;border-color:#789ac22b}
+main{max-width:1540px;padding-inline:clamp(22px,6vw,100px)}
+.welcome{min-height:500px;position:relative;padding-block:60px 48px;grid-template-columns:1.05fr .95fr}
+.welcome:before{content:"";position:absolute;inset:7% -7% 0 18%;pointer-events:none;background:radial-gradient(ellipse at 60% 48%,#126fe32c,transparent 58%);filter:blur(20px)}
+.welcome>div:first-child{position:relative;z-index:2}
+.welcome .eyebrow{font-size:11px;letter-spacing:4px;color:#8dcaff}
+.welcome h1{font-size:clamp(48px,6vw,82px);letter-spacing:-2px;line-height:1.17;text-shadow:0 8px 40px #0009}
+.welcome h1 span{background:linear-gradient(100deg,#d9f3ff,#5db5ff 55%,#8d9dff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.welcome .muted{font-size:15px;line-height:2}
+.primary,.secondary{border-radius:999px;padding:14px 25px;min-height:48px}
+.primary{background:linear-gradient(105deg,#0877f9,#45baff);box-shadow:0 8px 32px #087eff48,inset 0 1px #ffffff55}
+.secondary{background:#ffffff0a;border:1px solid #9bcfff38;backdrop-filter:blur(12px)}
+.hero-art{height:390px;perspective:900px}
+.orb{width:390px;height:390px;background:radial-gradient(circle,#2b8fff38 0%,#0d2b52 43%,#07111f 67%,transparent 72%);filter:blur(5px)}
+.hero-console{height:300px;width:160px;border-radius:25px 48px 48px 25px;background:linear-gradient(100deg,#101827,#e5edf5 14%,#aebdce 18%,#26364c 48%,#101a2a 88%);box-shadow:28px 32px 65px #000c,inset 4px 0 15px #fff8;transform:rotate(12deg) rotateY(-12deg);border:1px solid #c9e6ff55}
+.hero-console:before{content:"";position:absolute;inset:10px 12px 10px auto;width:7px;border-radius:10px;background:linear-gradient(#e9f8ff,#4e9fff,#eaf7ff);box-shadow:0 0 22px #4ba9ff}
+.hero-console b{font-size:22px;letter-spacing:5px;text-shadow:0 0 22px #53aaff}
+.hero-console small{font-size:7px;letter-spacing:2px;color:#a8d7ff}
+.console-light{height:190px;left:8px;box-shadow:0 0 22px #2d91ff,0 0 50px #2d91ff66}
+.floating-tag{bottom:38px;right:9%;border-radius:999px;background:#0b192bd9;border-color:#6ab8ff55;box-shadow:0 10px 35px #0008;backdrop-filter:blur(14px)}
+.section{padding-block:30px 52px}
+.section-head{margin-bottom:23px}
+.section-head .eyebrow{letter-spacing:3px}
+.section h2{font-size:clamp(23px,2.4vw,32px);letter-spacing:-.5px}
+.games{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.game-card{position:relative;border-radius:22px;background:linear-gradient(145deg,#111d30,#080e18);border:1px solid #b1d6ff22;box-shadow:0 18px 50px #0005;transition:transform .28s,border-color .28s,box-shadow .28s}
+.game-card:hover{transform:translateY(-7px) scale(1.012);border-color:#69baff88;box-shadow:0 25px 70px #087eff25}
+.game-art{height:clamp(210px,22vw,310px)}
+.football-art{background:radial-gradient(ellipse at 50% 10%,#64b7ff55,transparent 48%),linear-gradient(145deg,#102a49,#06101d 68%,#092a24)}
+.drive-art{background:radial-gradient(ellipse at 50% 15%,#7a9bff44,transparent 50%),linear-gradient(145deg,#17233d,#080d19 72%)}
+.game-label{top:19px;right:21px;padding:7px 12px;border:1px solid #9ed1ff35;border-radius:999px;background:#07132199;backdrop-filter:blur(8px)}
+.game-info{padding:19px 22px 22px}
+.game-info h3{font-size:16px;letter-spacing:1.5px}
+.game-info p{font-size:12px}
+.play-btn{width:48px;height:48px;background:linear-gradient(145deg,#248cff,#1452a3);border:1px solid #8ed4ff99;color:white;box-shadow:0 0 25px #168aff55;font-size:16px;transition:.2s}
+.play-btn:hover{transform:scale(1.1);box-shadow:0 0 35px #168aff99}
+.room-panel{border-radius:22px;padding:30px;background:linear-gradient(110deg,#10213a,#0a111e 70%);border-color:#8fcaff2c;box-shadow:0 20px 55px #0004}
+.room-icon{border-radius:18px;background:linear-gradient(145deg,#1c65ad,#102744);box-shadow:0 0 28px #278bff33}
+footer{border-color:#ffffff18;padding-block:27px 38px}
+.modal-box{background:linear-gradient(145deg,#14243b,#080f1c);border-color:#70baff44;box-shadow:0 30px 100px #000d,0 0 45px #0b66bd18}
+.device-option{border-radius:18px;background:linear-gradient(145deg,#1a3557,#0b1422);border-color:#7dbfff40}
+button,a,select{ -webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible{outline:2px solid #80caff;outline-offset:4px}
+@media(max-width:720px){
+ .topbar{height:70px;padding-inline:15px}.brand{font-size:14px}nav{gap:0;padding:5px}nav a{padding:7px 9px;font-size:10px}
+ main{padding-inline:18px}.welcome{min-height:auto;padding:28px 0 38px;gap:0}.welcome h1{font-size:clamp(42px,11vw,60px)}
+ .welcome .muted{font-size:13px}.hero-art{height:220px;grid-row:1}.orb{width:230px;height:230px}.hero-console{height:175px;width:100px;border-radius:18px 32px 32px 18px}.console-light{height:105px}
+ .games{grid-template-columns:1fr;gap:16px}.game-art{height:220px}.game-info{padding:16px}
+ .room-panel{padding:19px;gap:14px}.room-actions{flex-wrap:wrap}.room-actions button{flex:1}
+ footer{gap:10px;flex-wrap:wrap}
+}
+@media(min-width:1200px){.welcome{min-height:570px}.game-art{height:310px}}
