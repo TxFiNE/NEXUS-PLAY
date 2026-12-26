@@ -275,3 +275,105 @@ body[data-device="tv"] button:focus-visible,body[data-device="tv"] a:focus-visib
  #controllerScreen[data-layout-game="drive"] .controller-body{display:none}
  #controllerScreen[data-layout-game="drive"] .rotate-hint{display:block}
 }
+
+
+/* REAL DRIVE: distinct driving-wheel and pedal controller */
+#controllerScreen[data-layout-game="drive"] .controller-layout{
+ display:grid;
+ grid-template-columns:minmax(150px,1fr) minmax(230px,1fr);
+ grid-template-areas:"steering pedals";
+ align-items:center;
+ justify-items:center;
+ width:min(1040px,100%);
+ max-width:1040px;
+ min-height:clamp(230px,48vh,390px);
+ gap:clamp(24px,8vw,100px);
+ padding:12px clamp(18px,5vw,64px);
+}
+#controllerScreen[data-layout-game="drive"] .controller-layout>.analog{
+ grid-area:steering;
+ width:clamp(170px,30vw,250px);
+ height:clamp(170px,30vw,250px);
+}
+#controllerScreen[data-layout-game="drive"] .analog-ring{
+ border:12px solid #53677d;
+ background:
+  radial-gradient(circle at center,#101a27 0 23%,transparent 24%),
+  radial-gradient(circle,#25394d 0 43%,#0b1420 44% 61%,#344b61 62% 69%,#101b29 70%);
+ box-shadow:inset 0 0 0 3px #91a9bf,0 0 0 3px #263b50,0 14px 30px #000b,0 0 34px #2d9fe744;
+}
+#controllerScreen[data-layout-game="drive"] .analog-ring:after{
+ content:"";
+ position:absolute;
+ width:54%;height:54%;
+ border:7px solid #8198ad;
+ border-radius:50%;
+ clip-path:polygon(0 0,100% 0,100% 35%,65% 35%,65% 100%,35% 100%,35% 35%,0 35%);
+ opacity:.65;
+ pointer-events:none;
+}
+#controllerScreen[data-layout-game="drive"] .analog-thumb{
+ width:31%;height:31%;
+ background:radial-gradient(circle at 35% 28%,#e6f3ff,#667e96 58%,#25384b);
+ border:4px solid #d5e5f3;
+ box-shadow:0 6px 18px #000c,0 0 22px #55bfff88;
+ z-index:1;
+}
+#controllerScreen[data-layout-game="drive"] .action-pad{
+ grid-area:pedals;
+ display:grid;
+ grid-template-columns:repeat(2,minmax(104px,clamp(104px,14vw,150px)));
+ grid-template-areas:"gas brake" "handbrake camera";
+ gap:12px 18px;
+ align-items:end;
+ justify-items:stretch;
+}
+#controllerScreen[data-layout-game="drive"] #controllerSprint{grid-area:gas}
+#controllerScreen[data-layout-game="drive"] #controllerPass{grid-area:brake}
+#controllerScreen[data-layout-game="drive"] #controllerShoot{grid-area:handbrake}
+#controllerScreen[data-layout-game="drive"] #controllerSwitch{grid-area:camera}
+#controllerScreen[data-layout-game="drive"] .action-pad button{
+ width:100%;
+ height:clamp(108px,23vh,166px);
+ border-radius:22px 22px 15px 15px;
+ clip-path:polygon(9% 0,91% 0,100% 100%,0 100%);
+ font-size:clamp(12px,1.7vw,15px);
+ letter-spacing:1.2px;
+ position:relative;
+}
+#controllerScreen[data-layout-game="drive"] #controllerSprint,
+#controllerScreen[data-layout-game="drive"] #controllerPass{
+ box-shadow:inset 0 0 0 5px #ffffff18,inset 0 -12px 0 #0003,0 12px 20px #0008;
+}
+#controllerScreen[data-layout-game="drive"] #controllerShoot,
+#controllerScreen[data-layout-game="drive"] #controllerSwitch{
+ height:clamp(56px,10vh,76px);
+ border-radius:14px;
+ clip-path:none;
+}
+#controllerScreen[data-layout-game="drive"] #controllerSprint:before,
+#controllerScreen[data-layout-game="drive"] #controllerPass:before{
+ content:"";
+ display:block;
+ width:52%;height:5px;margin:0 auto 10px;
+ border-radius:9px;background:#ffffff75;
+ box-shadow:0 10px 0 #ffffff35,0 20px 0 #ffffff20;
+}
+#controllerScreen[data-layout-game="drive"] .action-pad button:active{
+ transform:translateY(4px) scale(.98);
+}
+@media (orientation:landscape) and (max-height:520px){
+ #controllerScreen[data-layout-game="drive"] .controller-layout{
+  min-height:0;grid-template-columns:minmax(150px,1fr) minmax(230px,1fr);
+  gap:20px;margin:0 auto;padding:0 22px;
+ }
+ #controllerScreen[data-layout-game="drive"] .controller-layout>.analog{
+  width:min(38vh,180px);height:min(38vh,180px);
+ }
+ #controllerScreen[data-layout-game="drive"] .action-pad{
+  grid-template-columns:repeat(2,minmax(92px,120px));gap:7px 12px;
+ }
+ #controllerScreen[data-layout-game="drive"] .action-pad button{height:min(25vh,92px);border-radius:16px}
+ #controllerScreen[data-layout-game="drive"] #controllerShoot,
+ #controllerScreen[data-layout-game="drive"] #controllerSwitch{height:min(12vh,48px)}
+}
