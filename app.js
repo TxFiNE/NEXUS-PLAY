@@ -78,8 +78,9 @@ window.addEventListener("message",e=>{
    applyPendingPhoneSide();
   }
   if(e.data?.type==="NEXUS_FUTSAL_SIDE_SELECTED"){
+   // In hosted rooms, only the phone controller is allowed to choose a side.
+   if(roomRole==="host"||roomRole==="guest")return;
    localFutsalPlayerId=e.data.playerId;
-   if(roomRole==="host"||roomRole==="guest")sendRoomGame({kind:"side-selected",playerId:localFutsalPlayerId,side:e.data.side,mode:e.data.mode,role:roomRole});
   }
   if(e.data?.type==="NEXUS_FUTSAL_LOCAL_INPUT"&&(roomRole==="host"||roomRole==="guest")){
    const now=Date.now();if(now-lastNetworkInputAt>75){lastNetworkInputAt=now;sendRoomGame({kind:"input",playerId:localFutsalPlayerId||(roomRole==="host"?"home_fwd":"away_fwd"),state:e.data.state});}
