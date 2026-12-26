@@ -105,6 +105,16 @@ driveFrame?.addEventListener("load",()=>{
 let roomMode="create",roomCode="",roomGame="futsal",player={name:localStorage.nexusName||"بازیکن"};
 let supabase=null,roomChannel=null,roomRole=null,remoteKeys={},remoteInput={moveX:0,moveY:0,shoot:false,pass:false,sprint:false,switchPlayer:false},running=false,keys={},playerX=300,playerY=310,ballX=550,ballY=310,scoreA=0,scoreB=0,shooting=false,passing=false;
 $("#playerName").value=player.name;
+const playerNameInput=$("#playerName");
+function persistPlayerName(){
+ const value=playerNameInput.value.trim().slice(0,18);
+ if(!value)return;
+ player.name=value;
+ localStorage.nexusName=value;
+}
+playerNameInput.addEventListener("change",persistPlayerName);
+playerNameInput.addEventListener("blur",persistPlayerName);
+playerNameInput.addEventListener("keydown",event=>{if(event.key==="Enter"){persistPlayerName();playerNameInput.blur();}});
 $("#sbUrl").value=localStorage.nexusSbUrl||DEFAULT_SUPABASE_URL;
 $("#sbKey").value=localStorage.nexusSbKey||DEFAULT_SUPABASE_KEY;
 function open(m){m.classList.remove("hidden")}
@@ -112,7 +122,7 @@ function close(m){m.classList.add("hidden")}
 function setRoomStatus(t){$("#roomStatus").textContent=t}
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>{close(roomModal);close(settingsModal)});
 $("#settingsBtn").onclick=()=>{$("#deviceTypeSelect").value=document.body.dataset.device;open(settingsModal)};
-$("#saveSettings").onclick=()=>{applyDeviceType($("#deviceTypeSelect").value);localStorage.nexusName=$("#playerName").value.trim()||"بازیکن";localStorage.nexusSbUrl=$("#sbUrl").value.trim().replace(/\/$/,"");localStorage.nexusSbKey=$("#sbKey").value.trim();player.name=localStorage.nexusName;supabase=null;alert("تنظیمات ذخیره شد.");close(settingsModal)};
+$("#saveSettings").onclick=()=>{applyDeviceType($("#deviceTypeSelect").value);persistPlayerName();localStorage.nexusSbUrl=$("#sbUrl").value.trim().replace(/\/$/,"");localStorage.nexusSbKey=$("#sbKey").value.trim();player.name=localStorage.nexusName;supabase=null;alert("تنظیمات ذخیره شد.");close(settingsModal)};
 async function getSupabase(){
  const url=(localStorage.nexusSbUrl||DEFAULT_SUPABASE_URL).trim(),key=(localStorage.nexusSbKey||DEFAULT_SUPABASE_KEY).trim();
  if(!url||!key)throw new Error("تنظیمات اتصال Supabase کامل نیست.");
