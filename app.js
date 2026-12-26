@@ -83,7 +83,7 @@ window.addEventListener("message",e=>{
    localFutsalPlayerId=e.data.playerId;
   }
   if(e.data?.type==="NEXUS_FUTSAL_LOCAL_INPUT"&&(roomRole==="host"||roomRole==="guest")){
-   const now=Date.now();if(now-lastNetworkInputAt>75){lastNetworkInputAt=now;sendRoomGame({kind:"input",playerId:localFutsalPlayerId||(roomRole==="host"?"home_fwd":"away_fwd"),state:e.data.state});}
+   const now=Date.now();if(now-lastNetworkInputAt>16){lastNetworkInputAt=now;sendRoomGame({kind:"input",playerId:localFutsalPlayerId||(roomRole==="host"?"home_fwd":"away_fwd"),state:e.data.state});}
   }
  }
  if(e.source===driveFrame?.contentWindow){
@@ -93,7 +93,7 @@ window.addEventListener("message",e=>{
    driveFrame.contentWindow?.postMessage({type:"NEXUS_REMOTE_DRIVERS",drivers:remoteDrivers},"*");
   }
   if(e.data?.type==="NEXUS_DRIVE_STATE"&&(roomRole==="host"||roomRole==="guest")){
-   const now=Date.now();if(now-lastDriveStateAt>80){lastDriveStateAt=now;sendRoomGame({kind:"drive-state",driver:e.data.driver});}
+   const now=Date.now();if(now-lastDriveStateAt>33){lastDriveStateAt=now;sendRoomGame({kind:"drive-state",driver:e.data.driver});}
   }
  }
 });
@@ -126,7 +126,7 @@ $("#saveSettings").onclick=()=>{applyDeviceType($("#deviceTypeSelect").value);pe
 async function getSupabase(){
  const url=(localStorage.nexusSbUrl||DEFAULT_SUPABASE_URL).trim(),key=(localStorage.nexusSbKey||DEFAULT_SUPABASE_KEY).trim();
  if(!url||!key)throw new Error("تنظیمات اتصال Supabase کامل نیست.");
- if(!supabase){if(!createClientFn){const sdk=await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");createClientFn=sdk.createClient;}supabase=createClientFn(url,key,{auth:{persistSession:false},realtime:{params:{eventsPerSecond:15}}});}
+ if(!supabase){if(!createClientFn){const sdk=await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");createClientFn=sdk.createClient;}supabase=createClientFn(url,key,{auth:{persistSession:false},realtime:{params:{eventsPerSecond:60}}});}
  return supabase;
 }
 async function removeRoomChannel(){
@@ -366,7 +366,7 @@ function beginControllerSending(){if(controllerSendTimer)return;controllerSendTi
 function stopControllerSending(){if(controllerSendTimer){clearInterval(controllerSendTimer);controllerSendTimer=null}controllerState.moveX=controllerState.moveY=0;sendControl({kind:"input",state:{...controllerState}})}
 function bindAnalog(rootId){const root=$(rootId);if(!root)return;const thumb=root.querySelector(".analog-thumb");let activeId=null;
  const move=e=>{if(activeId!==e.pointerId)return;const r=root.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,limit=r.width*.31;let dx=e.clientX-cx,dy=e.clientY-cy;const len=Math.hypot(dx,dy);if(len>limit){dx=dx/len*limit;dy=dy/len*limit}controllerState.moveX=Math.max(-1,Math.min(1,dx/limit));controllerState.moveY=controllerLayoutGame==='drive'?0:Math.max(-1,Math.min(1,dy/limit));if(controllerLayoutGame==='drive'){const ring=root.querySelector(".analog-ring");if(ring)ring.style.transform=`rotate(${controllerState.moveX*135}deg)`;thumb.style.transform="translate(0,0)"}else{thumb.style.transform=`translate(${dx}px,${dy}px)`;}};
- const release=e=>{if(activeId!==e.pointerId)return;activeId=null;controllerState.moveX=controllerState.moveY=0;thumb.style.transform="translate(0,0)";const ring=root.querySelector(".analog-ring");if(ring)ring.style.transform="rotate(0deg)";};
+ const release=e=>{if(activeId!==e.pointerId)return;activeId=null;controllerState.moveX=controllerState.moveY=0;thumb.style.transform="translate(0,0)";const ring=root.querySelector(".analog-ring");if(ring)ring.style.transform="rotate(0deg)";sendControl({kind:"input",state:{...controllerState}});};
  root.addEventListener("pointerdown",e=>{e.preventDefault();activeId=e.pointerId;root.setPointerCapture(e.pointerId);beginControllerSending();move(e)});
  root.addEventListener("pointermove",e=>{e.preventDefault();move(e)});
  ["pointerup","pointercancel","lostpointercapture"].forEach(ev=>root.addEventListener(ev,release));
