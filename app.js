@@ -291,6 +291,14 @@ function applyControllerLayout(){
  controllerLayout=CONTROLLER_LAYOUT_PROFILES[controllerLayoutGame];
  screen.dataset.layout=controllerLayout.mode==="mirrored"?"mirrored":"classic";
  screen.dataset.layoutGame=controllerLayoutGame;
+ const drive=controllerLayoutGame==="drive";
+ $("#controllerStatus").textContent=drive?"کنترل REAL DRIVE":"کنترل بازی فوتبال";
+ $("#controllerHelp").textContent=drive?"آنالوگ برای فرمان؛ دکمه سبز گاز، آبی ترمز، قرمز ترمز دستی و دوربین.":"با آنالوگ حرکت کن و با دکمه‌ها بازی کن.";
+ $("#controllerBodyTitle").textContent=drive?"رانندگی با گوشی":"دسته بازی شما آماده است";
+ $("#controllerShoot").textContent=drive?"ترمز دستی":"شوت";
+ $("#controllerPass").textContent=drive?"ترمز":"پاس";
+ $("#controllerSprint").textContent=drive?"گاز":"سرعت";
+ $("#controllerSwitch").textContent=drive?"دوربین":"تعویض بازیکن";
  screen.classList.toggle("editing-layout",controllerPositionEditing);
  screen.style.setProperty("--controller-button-scale",String(Math.max(75,Math.min(135,controllerLayout.buttonScale))/100));
  screen.style.setProperty("--controller-analog-scale",String(Math.max(75,Math.min(135,controllerLayout.analogScale))/100));
@@ -346,7 +354,7 @@ let controllerSendTimer=null;
 function beginControllerSending(){if(controllerSendTimer)return;controllerSendTimer=setInterval(()=>sendControl({kind:"input",state:{...controllerState}}),100)}
 function stopControllerSending(){if(controllerSendTimer){clearInterval(controllerSendTimer);controllerSendTimer=null}controllerState.moveX=controllerState.moveY=0;sendControl({kind:"input",state:{...controllerState}})}
 function bindAnalog(rootId){const root=$(rootId);if(!root)return;const thumb=root.querySelector(".analog-thumb");let activeId=null;
- const move=e=>{if(activeId!==e.pointerId)return;const r=root.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,limit=r.width*.31;let dx=e.clientX-cx,dy=e.clientY-cy;const len=Math.hypot(dx,dy);if(len>limit){dx=dx/len*limit;dy=dy/len*limit}controllerState.moveX=Math.max(-1,Math.min(1,dx/limit));controllerState.moveY=Math.max(-1,Math.min(1,dy/limit));thumb.style.transform=`translate(${dx}px,${dy}px)`;};
+ const move=e=>{if(activeId!==e.pointerId)return;const r=root.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,limit=r.width*.31;let dx=e.clientX-cx,dy=e.clientY-cy;const len=Math.hypot(dx,dy);if(len>limit){dx=dx/len*limit;dy=dy/len*limit}controllerState.moveX=Math.max(-1,Math.min(1,dx/limit));controllerState.moveY=controllerLayoutGame==='drive'?0:Math.max(-1,Math.min(1,dy/limit));thumb.style.transform=`translate(${dx}px,${dy}px)`;};
  const release=e=>{if(activeId!==e.pointerId)return;activeId=null;controllerState.moveX=controllerState.moveY=0;thumb.style.transform="translate(0,0)";};
  root.addEventListener("pointerdown",e=>{e.preventDefault();activeId=e.pointerId;root.setPointerCapture(e.pointerId);beginControllerSending();move(e)});
  root.addEventListener("pointermove",e=>{e.preventDefault();move(e)});
